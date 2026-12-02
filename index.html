@@ -359,6 +359,12 @@ input.campo[type=date]{min-height:47px}
 .links-entrada{display:flex;flex-wrap:wrap;gap:8px 24px}
 .entrada .form .botao{border:0}
 button.botao[disabled]{opacity:.6;cursor:wait}
+/* campo de senha com olho */
+.senha-campo{position:relative}
+.senha-campo .campo{padding-right:44px}
+.ver-senha{position:absolute;right:0;top:50%;transform:translateY(-50%);background:none;border:0;padding:10px 4px 10px 10px;color:var(--mudo);cursor:pointer;display:grid;place-items:center;-webkit-tap-highlight-color:transparent}
+.ver-senha:hover,.ver-senha[aria-pressed="true"]{color:var(--rubro)}
+.ver-senha .ico{width:20px;height:20px}
 /* ajustes para celular no portal */
 @media(max-width:640px){
   .filtros{gap:16px}
@@ -552,8 +558,10 @@ body:has(.menu-toggle:checked) .aviso-teste{display:none}
   <div class="entrada-form"><a class="voltar" href="#inicio">← Voltar ao site</a>
     <div class="caixa"><span class="rotulo">Portal do obreiro</span><h2>Entrar</h2>
   <form class="form" action="#painel" onsubmit="entrar(event)">
-    <input class="campo" id="l-email" type="email" placeholder="E-mail" autocomplete="username">
-    <input class="campo" id="l-senha" type="password" placeholder="Senha" autocomplete="current-password">
+    <input class="campo" id="l-email" name="l-email" type="email" placeholder="E-mail" autocomplete="username">
+    <div class="senha-campo">
+  <input class="campo" id="l-senha" name="l-senha" type="password" placeholder="Senha" autocomplete="current-password">
+  <button type="button" class="ver-senha" aria-label="Mostrar senha" aria-pressed="false" onclick="alternarSenha(this)"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"></path><circle cx="12" cy="12" r="3"></circle></svg></button></div>
     <button type="submit" class="botao">Entrar</button>
   </form>
   <p class="nota" id="l-msg" role="status"></p>
@@ -923,6 +931,8 @@ const ICONES = {
   ajustes:'<path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/>',
   voltar:'<path d="M10 6 4 12l6 6M4 12h16"/>',
   sair:'<path d="M14 4h5v16h-5M10 8l-4 4 4 4M6 12h10"/>',
+  olho:'<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>',
+  olhoFechado:'<path d="M3 3l18 18M10.6 6.1A9.6 9.6 0 0 1 12 6c6 0 9.5 6 9.5 6a17 17 0 0 1-3.2 3.9M6.3 7.6C3.9 9.3 2.5 12 2.5 12S6 18 12 18c1.6 0 3-.4 4.3-1M9.9 9.9a3 3 0 0 0 4.2 4.2"/>',
 };
 const ICONE = n => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${ICONES[n]}</svg>`;
 
@@ -1175,8 +1185,10 @@ const msgEntrada = (txt, ok) => { const m = document.getElementById('l-msg'); if
 async function entrar(ev){
   ev.preventDefault();
   if (!sb) { verDemo(); return; }
-  const email = document.getElementById('l-email').value.trim(), senha = document.getElementById('l-senha').value;
-  if (!email || !senha) { msgEntrada('Preencha e-mail e senha.'); return; }
+  const f = ev.target, ler = () => [(f.elements['l-email']?.value || '').trim(), f.elements['l-senha']?.value || ''];
+  let [email, senha] = ler();
+  if (!email || !senha) { await new Promise(r => setTimeout(r, 150)); [email, senha] = ler(); } // preenchimento automático
+  if (!email || !senha) { msgEntrada(!email ? 'Digite o seu e-mail.' : 'Digite a sua senha.'); return; }
   const b = ev.target.querySelector('button[type=submit]'); b.disabled = true; b.textContent = 'Entrando…';
   const { error } = await sb.auth.signInWithPassword({email, password: senha});
   b.disabled = false; b.textContent = 'Entrar';
@@ -1599,14 +1611,24 @@ admin: () => `<div class="duas-pt">
   <input class="campo" placeholder="Número da Loja" value="321"><input class="campo" placeholder="Endereço do templo" value="Rua Felisbino Monteiro, 49"><input class="campo" placeholder="Dia e horário das sessões" value="Segundas-feiras, às 20h"><input class="campo" placeholder="E-mail de contato"><div><button class="botao">Salvar</button></div></div></div></div>`,
 };
 
+// campo de senha com botão para mostrar/ocultar
+const campoSenha = (id, ph, auto) => `<div class="senha-campo">
+  <input class="campo" id="${id}" name="${id}" type="password" placeholder="${ph}" autocomplete="${auto}">
+  <button type="button" class="ver-senha" aria-label="Mostrar senha" aria-pressed="false" onclick="alternarSenha(this)">${ICONE('olho')}</button></div>`;
+function alternarSenha(b){
+  const i = b.previousElementSibling, mostrar = i.type === 'password';
+  i.type = mostrar ? 'text' : 'password';
+  b.innerHTML = ICONE(mostrar ? 'olhoFechado' : 'olho');
+  b.setAttribute('aria-label', mostrar ? 'Ocultar senha' : 'Mostrar senha'); b.setAttribute('aria-pressed', mostrar);
+}
 const telaEntrada = (titulo, formulario) => `<div class="entrada">
   <div class="entrada-marca">${LOGO('logo-entrada')}<p>A∴R∴L∴S∴ Acácia da Serra nº 321<br>Oriente de Sobradinho, RS</p></div>
   <div class="entrada-form"><a class="voltar" href="#inicio">← Voltar ao site</a>
     <div class="caixa"><span class="rotulo">Portal do obreiro</span><h2>${titulo}</h2>${formulario}</div></div></div>`;
 const login = () => telaEntrada('Entrar', `
   <form class="form" action="#painel" onsubmit="entrar(event)">
-    <input class="campo" id="l-email" type="email" placeholder="E-mail" autocomplete="username">
-    <input class="campo" id="l-senha" type="password" placeholder="Senha" autocomplete="current-password">
+    <input class="campo" id="l-email" name="l-email" type="email" placeholder="E-mail" autocomplete="username">
+    ${campoSenha('l-senha', 'Senha', 'current-password')}
     <button type="submit" class="botao">Entrar</button>
   </form>
   <p class="nota" id="l-msg" role="status"></p>
@@ -1615,8 +1637,8 @@ const login = () => telaEntrada('Entrar', `
   <p class="nota">Acesso por convite da Secretaria.</p>`);
 const definirSenha = () => telaEntrada('Criar senha', `
   <form class="form" onsubmit="salvarSenha(event)">
-    <input class="campo" id="l-senha" type="password" placeholder="Nova senha (mínimo 6 caracteres)" autocomplete="new-password">
-    <input class="campo" id="l-senha2" type="password" placeholder="Repita a senha" autocomplete="new-password">
+    ${campoSenha('l-senha', 'Nova senha (mínimo 6 caracteres)', 'new-password')}
+    ${campoSenha('l-senha2', 'Repita a senha', 'new-password')}
     <button type="submit" class="botao">Salvar e entrar</button>
   </form>
   <p class="nota" id="l-msg" role="status"></p>
