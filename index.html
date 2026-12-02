@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Acácia da Serra — versão de teste</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
 <style>
@@ -353,6 +354,11 @@ input.campo[type=date]{min-height:47px}
   .gf-pe .botao{flex:1}
   .cad-tabela .col-3{display:none}
 }
+.nota.erro{color:var(--rubro)}
+.nota.ok{color:#2f6b45}
+.links-entrada{display:flex;flex-wrap:wrap;gap:8px 24px}
+.entrada .form .botao{border:0}
+button.botao[disabled]{opacity:.6;cursor:wait}
 /* ajustes para celular no portal */
 @media(max-width:640px){
   .filtros{gap:16px}
@@ -545,13 +551,15 @@ body:has(.menu-toggle:checked) .aviso-teste{display:none}
   </svg><p>A∴R∴L∴S∴ Acácia da Serra nº 321<br>Oriente de Sobradinho, RS</p></div>
   <div class="entrada-form"><a class="voltar" href="#inicio">← Voltar ao site</a>
     <div class="caixa"><span class="rotulo">Portal do obreiro</span><h2>Entrar</h2>
-      <div class="form">
-        <input class="campo" type="email" placeholder="E-mail" autocomplete="username">
-        <input class="campo" type="password" placeholder="Senha" autocomplete="current-password">
-        <a class="botao" href="#painel">Entrar</a>
-      </div>
-      <p class="nota">Acesso por convite da Secretaria. Esqueceu a senha? Fale com o Secretário.</p>
-    </div></div></div></div><div class="estatica" id="painel"><div class="portal">
+  <form class="form" action="#painel" onsubmit="entrar(event)">
+    <input class="campo" id="l-email" type="email" placeholder="E-mail" autocomplete="username">
+    <input class="campo" id="l-senha" type="password" placeholder="Senha" autocomplete="current-password">
+    <button type="submit" class="botao">Entrar</button>
+  </form>
+  <p class="nota" id="l-msg" role="status"></p>
+  <p class="nota links-entrada"><a class="link" href="javascript:void 0" onclick="esqueciSenha()">Esqueci minha senha</a>
+    <a class="link" href="#painel" onclick="verDemo();return false">Ver demonstração do portal</a></p>
+  <p class="nota">Acesso por convite da Secretaria.</p></div></div></div></div><div class="estatica" id="painel"><div class="portal">
   <input type="checkbox" id="menu-pt-painel" class="menu-toggle" aria-label="Abrir menu">
   <header class="barra-pt"><label for="menu-pt-painel" class="botao-menu"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg><span>Menu</span></label>
     <span class="barra-tit">Painel</span><span class="avatar" title="Paulo S. · Tesoureiro">PS</span></header>
@@ -572,7 +580,7 @@ body:has(.menu-toggle:checked) .aviso-teste{display:none}
   </svg><span>Acácia da Serra</span></a><span class="rotulo">Portal do obreiro</span>
     <nav class="gaveta-nav"><span class="grupo">Geral</span><a href="#painel" class="ativo"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7"></rect><rect x="13" y="4" width="7" height="7"></rect><rect x="4" y="13" width="7" height="7"></rect><rect x="13" y="13" width="7" height="7"></rect></svg><span>Painel</span></a><a href="#agenda" class=""><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="1"></rect><path d="M3.5 10h17M8 3v4M16 3v4"></path></svg><span>Agenda</span></a><a href="#servicos" class=""><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="1"></rect><path d="M9 7V5h6v2M3 13h18"></path></svg><span>Guia de serviços</span></a><span class="grupo">Tesouraria</span><a href="#caixa" class=""><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 7.5h15a2.5 2.5 0 0 1 2.5 2.5v8a2 2 0 0 1-2 2h-14a1.5 1.5 0 0 1-1.5-1.5zM3.5 7.5 16 4v3.5"></path><circle cx="16.5" cy="14" r="1.2"></circle></svg><span>Caixa</span></a><a href="#contas" class=""><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16M7 16v-5M12 16V7M17 16V9"></path></svg><span>Prestação de contas</span></a><span class="grupo">Secretaria</span><a href="#estudos" class=""><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg><span>Trabalhos e atas</span></a><a href="#cadastros" class=""><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"></circle><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M16 4.6a3.5 3.5 0 0 1 0 6.8M21 20c0-2.6-1.6-4.8-4-5.6"></path></svg><span>Cadastros</span></a><span class="grupo">Administração</span><a href="#admin" class=""><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"></path><circle cx="15" cy="6" r="2"></circle><circle cx="9" cy="12" r="2"></circle><circle cx="17" cy="18" r="2"></circle></svg><span>Usuários e dados</span></a></nav>
     <div class="gaveta-pe"><a class="sec" href="#inicio"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6 4 12l6 6M4 12h16"></path></svg><span>Voltar ao site</span></a>
-      <a class="sec sair" href="#inicio"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h5v16h-5M10 8l-4 4 4 4M6 12h10"></path></svg><span>Sair</span></a></div>
+      <a class="sec sair" href="#inicio" onclick="sair();return false"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h5v16h-5M10 8l-4 4 4 4M6 12h10"></path></svg><span>Sair</span></a></div>
   </aside>
   <main class="pt"><div class="cab"><h2>Painel</h2><div class="quem">Paulo S.<br>Tesoureiro</div></div><p class="aviso">Sessão magna e eleição na segunda, 21 de dezembro. Confirme sua presença na agenda.</p>
   <div class="numeros"><div><span class="rotulo">Saldo em caixa</span><div class="v"><span class="moeda">R$</span>12.480,35</div></div><div><span class="rotulo">Beneficência</span><div class="v"><span class="moeda">R$</span>2.318,50</div></div><div><span class="rotulo">Irmãos ativos</span><div class="v">24</div></div><div><span class="rotulo">Mensalidades em dia</span><div class="v">18<span class="unid">/ 24</span></div></div></div>
@@ -605,7 +613,7 @@ body:has(.menu-toggle:checked) .aviso-teste{display:none}
   </svg><span>Acácia da Serra</span></a><span class="rotulo">Portal do obreiro</span>
     <nav class="gaveta-nav"><span class="grupo">Geral</span><a href="#painel" class=""><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7"></rect><rect x="13" y="4" width="7" height="7"></rect><rect x="4" y="13" width="7" height="7"></rect><rect x="13" y="13" width="7" height="7"></rect></svg><span>Painel</span></a><a href="#agenda" class="ativo"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="1"></rect><path d="M3.5 10h17M8 3v4M16 3v4"></path></svg><span>Agenda</span></a><a href="#servicos" class=""><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="1"></rect><path d="M9 7V5h6v2M3 13h18"></path></svg><span>Guia de serviços</span></a><span class="grupo">Tesouraria</span><a href="#caixa" class=""><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 7.5h15a2.5 2.5 0 0 1 2.5 2.5v8a2 2 0 0 1-2 2h-14a1.5 1.5 0 0 1-1.5-1.5zM3.5 7.5 16 4v3.5"></path><circle cx="16.5" cy="14" r="1.2"></circle></svg><span>Caixa</span></a><a href="#contas" class=""><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16M7 16v-5M12 16V7M17 16V9"></path></svg><span>Prestação de contas</span></a><span class="grupo">Secretaria</span><a href="#estudos" class=""><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg><span>Trabalhos e atas</span></a><a href="#cadastros" class=""><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"></circle><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M16 4.6a3.5 3.5 0 0 1 0 6.8M21 20c0-2.6-1.6-4.8-4-5.6"></path></svg><span>Cadastros</span></a><span class="grupo">Administração</span><a href="#admin" class=""><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"></path><circle cx="15" cy="6" r="2"></circle><circle cx="9" cy="12" r="2"></circle><circle cx="17" cy="18" r="2"></circle></svg><span>Usuários e dados</span></a></nav>
     <div class="gaveta-pe"><a class="sec" href="#inicio"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6 4 12l6 6M4 12h16"></path></svg><span>Voltar ao site</span></a>
-      <a class="sec sair" href="#inicio"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h5v16h-5M10 8l-4 4 4 4M6 12h10"></path></svg><span>Sair</span></a></div>
+      <a class="sec sair" href="#inicio" onclick="sair();return false"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h5v16h-5M10 8l-4 4 4 4M6 12h10"></path></svg><span>Sair</span></a></div>
   </aside>
   <main class="pt"><div class="cab"><h2>Agenda</h2><div class="quem">Paulo S.<br>Tesoureiro</div></div><div class="filtros"><select class="campo"><option>Todos os tipos</option><option>Sessões</option><option>Famílias</option><option>Ações sociais</option></select>
   <select class="campo"><option>Dezembro 2026</option><option>Janeiro 2027</option></select>
@@ -638,7 +646,7 @@ body:has(.menu-toggle:checked) .aviso-teste{display:none}
   </svg><span>Acácia da Serra</span></a><span class="rotulo">Portal do obreiro</span>
     <nav class="gaveta-nav"><span class="grupo">Geral</span><a href="#painel" class=""><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7"></rect><rect x="13" y="4" width="7" height="7"></rect><rect x="4" y="13" width="7" height="7"></rect><rect x="13" y="13" width="7" height="7"></rect></svg><span>Painel</span></a><a href="#agenda" class=""><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="1"></rect><path d="M3.5 10h17M8 3v4M16 3v4"></path></svg><span>Agenda</span></a><a href="#servicos" class="ativo"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="1"></rect><path d="M9 7V5h6v2M3 13h18"></path></svg><span>Guia de serviços</span></a><span class="grupo">Tesouraria</span><a href="#caixa" class=""><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 7.5h15a2.5 2.5 0 0 1 2.5 2.5v8a2 2 0 0 1-2 2h-14a1.5 1.5 0 0 1-1.5-1.5zM3.5 7.5 16 4v3.5"></path><circle cx="16.5" cy="14" r="1.2"></circle></svg><span>Caixa</span></a><a href="#contas" class=""><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16M7 16v-5M12 16V7M17 16V9"></path></svg><span>Prestação de contas</span></a><span class="grupo">Secretaria</span><a href="#estudos" class=""><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg><span>Trabalhos e atas</span></a><a href="#cadastros" class=""><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"></circle><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M16 4.6a3.5 3.5 0 0 1 0 6.8M21 20c0-2.6-1.6-4.8-4-5.6"></path></svg><span>Cadastros</span></a><span class="grupo">Administração</span><a href="#admin" class=""><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"></path><circle cx="15" cy="6" r="2"></circle><circle cx="9" cy="12" r="2"></circle><circle cx="17" cy="18" r="2"></circle></svg><span>Usuários e dados</span></a></nav>
     <div class="gaveta-pe"><a class="sec" href="#inicio"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6 4 12l6 6M4 12h16"></path></svg><span>Voltar ao site</span></a>
-      <a class="sec sair" href="#inicio"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h5v16h-5M10 8l-4 4 4 4M6 12h10"></path></svg><span>Sair</span></a></div>
+      <a class="sec sair" href="#inicio" onclick="sair();return false"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h5v16h-5M10 8l-4 4 4 4M6 12h10"></path></svg><span>Sair</span></a></div>
   </aside>
   <main class="pt"><div class="cab"><h2>Guia de serviços</h2><div class="quem">Paulo S.<br>Tesoureiro</div></div><div class="filtros"><input class="campo busca" placeholder="O que você procura?">
   <select class="campo"><option>Todas as áreas</option><option>Saúde</option><option>Construção</option><option>Jurídico</option></select>
@@ -664,7 +672,7 @@ body:has(.menu-toggle:checked) .aviso-teste{display:none}
   </svg><span>Acácia da Serra</span></a><span class="rotulo">Portal do obreiro</span>
     <nav class="gaveta-nav"><span class="grupo">Geral</span><a href="#painel" class=""><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7"></rect><rect x="13" y="4" width="7" height="7"></rect><rect x="4" y="13" width="7" height="7"></rect><rect x="13" y="13" width="7" height="7"></rect></svg><span>Painel</span></a><a href="#agenda" class=""><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="1"></rect><path d="M3.5 10h17M8 3v4M16 3v4"></path></svg><span>Agenda</span></a><a href="#servicos" class=""><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="1"></rect><path d="M9 7V5h6v2M3 13h18"></path></svg><span>Guia de serviços</span></a><span class="grupo">Tesouraria</span><a href="#caixa" class="ativo"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 7.5h15a2.5 2.5 0 0 1 2.5 2.5v8a2 2 0 0 1-2 2h-14a1.5 1.5 0 0 1-1.5-1.5zM3.5 7.5 16 4v3.5"></path><circle cx="16.5" cy="14" r="1.2"></circle></svg><span>Caixa</span></a><a href="#contas" class=""><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16M7 16v-5M12 16V7M17 16V9"></path></svg><span>Prestação de contas</span></a><span class="grupo">Secretaria</span><a href="#estudos" class=""><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg><span>Trabalhos e atas</span></a><a href="#cadastros" class=""><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"></circle><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M16 4.6a3.5 3.5 0 0 1 0 6.8M21 20c0-2.6-1.6-4.8-4-5.6"></path></svg><span>Cadastros</span></a><span class="grupo">Administração</span><a href="#admin" class=""><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"></path><circle cx="15" cy="6" r="2"></circle><circle cx="9" cy="12" r="2"></circle><circle cx="17" cy="18" r="2"></circle></svg><span>Usuários e dados</span></a></nav>
     <div class="gaveta-pe"><a class="sec" href="#inicio"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6 4 12l6 6M4 12h16"></path></svg><span>Voltar ao site</span></a>
-      <a class="sec sair" href="#inicio"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h5v16h-5M10 8l-4 4 4 4M6 12h10"></path></svg><span>Sair</span></a></div>
+      <a class="sec sair" href="#inicio" onclick="sair();return false"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h5v16h-5M10 8l-4 4 4 4M6 12h10"></path></svg><span>Sair</span></a></div>
   </aside>
   <main class="pt"><div class="cab"><h2>Caixa</h2><div class="quem">Paulo S.<br>Tesoureiro</div></div><div class="numeros"><div><span class="rotulo">Entradas</span><div class="v"><span class="moeda">R$</span>3.118,50</div></div><div><span class="rotulo">Saídas</span><div class="v"><span class="moeda">R$</span>3.101,40</div></div><div><span class="rotulo">Resultado</span><div class="v"><span class="moeda">R$</span>17,10</div></div><div><span class="rotulo">Novembro</span><div class="v">Aberto</div></div></div>
   <div class="bloco"><span class="rotulo">Novo lançamento</span><div class="form">
@@ -696,7 +704,7 @@ body:has(.menu-toggle:checked) .aviso-teste{display:none}
   </svg><span>Acácia da Serra</span></a><span class="rotulo">Portal do obreiro</span>
     <nav class="gaveta-nav"><span class="grupo">Geral</span><a href="#painel" class=""><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7"></rect><rect x="13" y="4" width="7" height="7"></rect><rect x="4" y="13" width="7" height="7"></rect><rect x="13" y="13" width="7" height="7"></rect></svg><span>Painel</span></a><a href="#agenda" class=""><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="1"></rect><path d="M3.5 10h17M8 3v4M16 3v4"></path></svg><span>Agenda</span></a><a href="#servicos" class=""><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="1"></rect><path d="M9 7V5h6v2M3 13h18"></path></svg><span>Guia de serviços</span></a><span class="grupo">Tesouraria</span><a href="#caixa" class=""><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 7.5h15a2.5 2.5 0 0 1 2.5 2.5v8a2 2 0 0 1-2 2h-14a1.5 1.5 0 0 1-1.5-1.5zM3.5 7.5 16 4v3.5"></path><circle cx="16.5" cy="14" r="1.2"></circle></svg><span>Caixa</span></a><a href="#contas" class="ativo"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16M7 16v-5M12 16V7M17 16V9"></path></svg><span>Prestação de contas</span></a><span class="grupo">Secretaria</span><a href="#estudos" class=""><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg><span>Trabalhos e atas</span></a><a href="#cadastros" class=""><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"></circle><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M16 4.6a3.5 3.5 0 0 1 0 6.8M21 20c0-2.6-1.6-4.8-4-5.6"></path></svg><span>Cadastros</span></a><span class="grupo">Administração</span><a href="#admin" class=""><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"></path><circle cx="15" cy="6" r="2"></circle><circle cx="9" cy="12" r="2"></circle><circle cx="17" cy="18" r="2"></circle></svg><span>Usuários e dados</span></a></nav>
     <div class="gaveta-pe"><a class="sec" href="#inicio"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6 4 12l6 6M4 12h16"></path></svg><span>Voltar ao site</span></a>
-      <a class="sec sair" href="#inicio"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h5v16h-5M10 8l-4 4 4 4M6 12h10"></path></svg><span>Sair</span></a></div>
+      <a class="sec sair" href="#inicio" onclick="sair();return false"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h5v16h-5M10 8l-4 4 4 4M6 12h10"></path></svg><span>Sair</span></a></div>
   </aside>
   <main class="pt"><div class="cab"><h2>Prestação de contas</h2><div class="quem">Paulo S.<br>Tesoureiro</div></div><div class="filtros"><select class="campo"><option>Novembro 2026</option><option>Outubro 2026</option></select><button class="botao vazio">Baixar PDF</button></div>
   <div class="numeros"><div><span class="rotulo">Saldo anterior</span><div class="v"><span class="moeda">R$</span>10.780,25</div></div><div><span class="rotulo">Entradas</span><div class="v"><span class="moeda">R$</span>3.118,50</div></div><div><span class="rotulo">Saídas</span><div class="v"><span class="moeda">R$</span>3.101,40</div></div><div><span class="rotulo">Saldo final</span><div class="v"><span class="moeda">R$</span>10.797,35</div></div></div>
@@ -727,7 +735,7 @@ body:has(.menu-toggle:checked) .aviso-teste{display:none}
   </svg><span>Acácia da Serra</span></a><span class="rotulo">Portal do obreiro</span>
     <nav class="gaveta-nav"><span class="grupo">Geral</span><a href="#painel" class=""><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7"></rect><rect x="13" y="4" width="7" height="7"></rect><rect x="4" y="13" width="7" height="7"></rect><rect x="13" y="13" width="7" height="7"></rect></svg><span>Painel</span></a><a href="#agenda" class=""><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="1"></rect><path d="M3.5 10h17M8 3v4M16 3v4"></path></svg><span>Agenda</span></a><a href="#servicos" class=""><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="1"></rect><path d="M9 7V5h6v2M3 13h18"></path></svg><span>Guia de serviços</span></a><span class="grupo">Tesouraria</span><a href="#caixa" class=""><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 7.5h15a2.5 2.5 0 0 1 2.5 2.5v8a2 2 0 0 1-2 2h-14a1.5 1.5 0 0 1-1.5-1.5zM3.5 7.5 16 4v3.5"></path><circle cx="16.5" cy="14" r="1.2"></circle></svg><span>Caixa</span></a><a href="#contas" class=""><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16M7 16v-5M12 16V7M17 16V9"></path></svg><span>Prestação de contas</span></a><span class="grupo">Secretaria</span><a href="#estudos" class="ativo"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg><span>Trabalhos e atas</span></a><a href="#cadastros" class=""><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"></circle><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M16 4.6a3.5 3.5 0 0 1 0 6.8M21 20c0-2.6-1.6-4.8-4-5.6"></path></svg><span>Cadastros</span></a><span class="grupo">Administração</span><a href="#admin" class=""><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"></path><circle cx="15" cy="6" r="2"></circle><circle cx="9" cy="12" r="2"></circle><circle cx="17" cy="18" r="2"></circle></svg><span>Usuários e dados</span></a></nav>
     <div class="gaveta-pe"><a class="sec" href="#inicio"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6 4 12l6 6M4 12h16"></path></svg><span>Voltar ao site</span></a>
-      <a class="sec sair" href="#inicio"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h5v16h-5M10 8l-4 4 4 4M6 12h10"></path></svg><span>Sair</span></a></div>
+      <a class="sec sair" href="#inicio" onclick="sair();return false"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h5v16h-5M10 8l-4 4 4 4M6 12h10"></path></svg><span>Sair</span></a></div>
   </aside>
   <main class="pt"><div class="cab"><h2>Trabalhos e atas</h2><div class="quem">Paulo S.<br>Tesoureiro</div></div>
   <div class="repo">
@@ -801,7 +809,7 @@ body:has(.menu-toggle:checked) .aviso-teste{display:none}
   </svg><span>Acácia da Serra</span></a><span class="rotulo">Portal do obreiro</span>
     <nav class="gaveta-nav"><span class="grupo">Geral</span><a href="#painel" class=""><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7"></rect><rect x="13" y="4" width="7" height="7"></rect><rect x="4" y="13" width="7" height="7"></rect><rect x="13" y="13" width="7" height="7"></rect></svg><span>Painel</span></a><a href="#agenda" class=""><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="1"></rect><path d="M3.5 10h17M8 3v4M16 3v4"></path></svg><span>Agenda</span></a><a href="#servicos" class=""><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="1"></rect><path d="M9 7V5h6v2M3 13h18"></path></svg><span>Guia de serviços</span></a><span class="grupo">Tesouraria</span><a href="#caixa" class=""><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 7.5h15a2.5 2.5 0 0 1 2.5 2.5v8a2 2 0 0 1-2 2h-14a1.5 1.5 0 0 1-1.5-1.5zM3.5 7.5 16 4v3.5"></path><circle cx="16.5" cy="14" r="1.2"></circle></svg><span>Caixa</span></a><a href="#contas" class=""><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16M7 16v-5M12 16V7M17 16V9"></path></svg><span>Prestação de contas</span></a><span class="grupo">Secretaria</span><a href="#estudos" class=""><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg><span>Trabalhos e atas</span></a><a href="#cadastros" class="ativo"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"></circle><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M16 4.6a3.5 3.5 0 0 1 0 6.8M21 20c0-2.6-1.6-4.8-4-5.6"></path></svg><span>Cadastros</span></a><span class="grupo">Administração</span><a href="#admin" class=""><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"></path><circle cx="15" cy="6" r="2"></circle><circle cx="9" cy="12" r="2"></circle><circle cx="17" cy="18" r="2"></circle></svg><span>Usuários e dados</span></a></nav>
     <div class="gaveta-pe"><a class="sec" href="#inicio"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6 4 12l6 6M4 12h16"></path></svg><span>Voltar ao site</span></a>
-      <a class="sec sair" href="#inicio"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h5v16h-5M10 8l-4 4 4 4M6 12h10"></path></svg><span>Sair</span></a></div>
+      <a class="sec sair" href="#inicio" onclick="sair();return false"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h5v16h-5M10 8l-4 4 4 4M6 12h10"></path></svg><span>Sair</span></a></div>
   </aside>
   <main class="pt"><div class="cab"><h2>Cadastros</h2><div class="quem">Paulo S.<br>Tesoureiro</div></div><div class="filtros">
     <select class="campo" aria-label="Tipo de cadastro" onchange="cadEstado.tipo=this.value;cadLista()">
@@ -827,7 +835,7 @@ body:has(.menu-toggle:checked) .aviso-teste{display:none}
       <td class="mudo">Aprendiz</td><td class="mudo col-3">—</td>
       <td class="num"><a class="link" href="javascript:void 0" onclick="cadAbrir(6)">editar</a></td></tr></tbody></table></div>
   <p class="nota" id="cad-contagem">7 cadastros</p>
-  <p class="nota">Nesta versão de teste, os cadastros ficam guardados só neste navegador.</p></main></div></div><div class="estatica" id="admin"><div class="portal">
+  <p class="nota" id="cad-nota">Demonstração: os cadastros ficam guardados só neste navegador.</p></main></div></div><div class="estatica" id="admin"><div class="portal">
   <input type="checkbox" id="menu-pt-admin" class="menu-toggle" aria-label="Abrir menu">
   <header class="barra-pt"><label for="menu-pt-admin" class="botao-menu"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg><span>Menu</span></label>
     <span class="barra-tit">Administração</span><span class="avatar" title="Paulo S. · Tesoureiro">PS</span></header>
@@ -848,7 +856,7 @@ body:has(.menu-toggle:checked) .aviso-teste{display:none}
   </svg><span>Acácia da Serra</span></a><span class="rotulo">Portal do obreiro</span>
     <nav class="gaveta-nav"><span class="grupo">Geral</span><a href="#painel" class=""><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7"></rect><rect x="13" y="4" width="7" height="7"></rect><rect x="4" y="13" width="7" height="7"></rect><rect x="13" y="13" width="7" height="7"></rect></svg><span>Painel</span></a><a href="#agenda" class=""><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="1"></rect><path d="M3.5 10h17M8 3v4M16 3v4"></path></svg><span>Agenda</span></a><a href="#servicos" class=""><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="1"></rect><path d="M9 7V5h6v2M3 13h18"></path></svg><span>Guia de serviços</span></a><span class="grupo">Tesouraria</span><a href="#caixa" class=""><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 7.5h15a2.5 2.5 0 0 1 2.5 2.5v8a2 2 0 0 1-2 2h-14a1.5 1.5 0 0 1-1.5-1.5zM3.5 7.5 16 4v3.5"></path><circle cx="16.5" cy="14" r="1.2"></circle></svg><span>Caixa</span></a><a href="#contas" class=""><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16M7 16v-5M12 16V7M17 16V9"></path></svg><span>Prestação de contas</span></a><span class="grupo">Secretaria</span><a href="#estudos" class=""><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg><span>Trabalhos e atas</span></a><a href="#cadastros" class=""><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"></circle><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M16 4.6a3.5 3.5 0 0 1 0 6.8M21 20c0-2.6-1.6-4.8-4-5.6"></path></svg><span>Cadastros</span></a><span class="grupo">Administração</span><a href="#admin" class="ativo"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"></path><circle cx="15" cy="6" r="2"></circle><circle cx="9" cy="12" r="2"></circle><circle cx="17" cy="18" r="2"></circle></svg><span>Usuários e dados</span></a></nav>
     <div class="gaveta-pe"><a class="sec" href="#inicio"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6 4 12l6 6M4 12h16"></path></svg><span>Voltar ao site</span></a>
-      <a class="sec sair" href="#inicio"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h5v16h-5M10 8l-4 4 4 4M6 12h10"></path></svg><span>Sair</span></a></div>
+      <a class="sec sair" href="#inicio" onclick="sair();return false"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h5v16h-5M10 8l-4 4 4 4M6 12h10"></path></svg><span>Sair</span></a></div>
   </aside>
   <main class="pt"><div class="cab"><h2>Administração</h2><div class="quem">Paulo S.<br>Tesoureiro</div></div><div class="duas-pt">
   <div class="bloco"><span class="rotulo">Usuários</span><table><tbody><tr><th>Nome</th><th>Acesso</th><th class="num">Último acesso</th></tr>
@@ -1124,7 +1132,82 @@ const servicos = [
   ['Fisioterapia e pilates','Saúde','Márcia, cunhada'],
   ['Mecânica automotiva','Automotivo','Jorge L.'],
 ];
-// ---------- Cadastros (no site real: tabelas perfis e familiares do Supabase) ----------
+// ---------- Supabase: login dos irmãos e dados reais ----------
+// A chave pública (publishable/anon) pode ficar no site: quem protege os dados são as regras (RLS) do banco.
+const SUPABASE_URL = 'https://ccsdggghsamaebtetitu.supabase.co';
+const SUPABASE_CHAVE = 'sb_publishable_iseOfm6LTiJcWrFEotiN9Q_PpBNAgop';
+let sb = null;
+try {
+  if (SUPABASE_CHAVE && window.supabase) sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_CHAVE,
+    {auth: {flowType: 'implicit', detectSessionInUrl: true, persistSession: true, autoRefreshToken: true}});
+} catch (e) { sb = null; }
+const conta = {sessao: null, perfil: null, demo: new URLSearchParams(location.search).has('demo')};
+const PAPEIS = {admin:'Administrador', veneravel:'Venerável Mestre', secretario:'Secretário', tesoureiro:'Tesoureiro',
+  chanceler:'Chanceler', orador:'Orador', irmao:'Irmão', cunhada:'Cunhada'};
+const logado = () => !!(sb && conta.sessao);
+const usuarioNome = () => logado() ? (conta.perfil?.nome || conta.sessao.user.email) : 'Paulo S.';
+const usuarioPapel = () => {
+  if (!logado()) return 'Tesoureiro';
+  const p = conta.perfil; if (!p) return 'Irmão';
+  return p.cargo && p.cargo !== '—' ? p.cargo : (PAPEIS[p.papel] || 'Irmão');
+};
+const iniciais = n => String(n).split(/[\s@.]+/).filter(Boolean).slice(0,2).map(p => p[0].toUpperCase()).join('') || '?';
+const traduzErro = e => {
+  const m = (e && e.message) || String(e);
+  if (/invalid login/i.test(m)) return 'E-mail ou senha incorretos.';
+  if (/email not confirmed/i.test(m)) return 'Confirme seu e-mail pelo link que você recebeu.';
+  if (/rate limit|too many/i.test(m)) return 'Muitas tentativas. Aguarde alguns minutos e tente de novo.';
+  if (/password should be|at least/i.test(m)) return 'A senha precisa ter pelo menos 6 caracteres.';
+  if (/row-level security|permission/i.test(m)) return 'Você não tem permissão para isso (somente a Secretaria).';
+  if (/failed to fetch|network/i.test(m)) return 'Sem conexão com a internet.';
+  return m;
+};
+async function carregarConta(){
+  if (!sb) return;
+  const { data } = await sb.auth.getSession();
+  conta.sessao = data.session; conta.perfil = null;
+  if (conta.sessao) {
+    const r = await sb.from('perfis').select('*').eq('user_id', conta.sessao.user.id).maybeSingle();
+    conta.perfil = r.data || null;
+  }
+}
+const msgEntrada = (txt, ok) => { const m = document.getElementById('l-msg'); if (m) { m.textContent = txt; m.className = 'nota ' + (ok ? 'ok' : 'erro'); } };
+async function entrar(ev){
+  ev.preventDefault();
+  if (!sb) { verDemo(); return; }
+  const email = document.getElementById('l-email').value.trim(), senha = document.getElementById('l-senha').value;
+  if (!email || !senha) { msgEntrada('Preencha e-mail e senha.'); return; }
+  const b = ev.target.querySelector('button[type=submit]'); b.disabled = true; b.textContent = 'Entrando…';
+  const { error } = await sb.auth.signInWithPassword({email, password: senha});
+  b.disabled = false; b.textContent = 'Entrar';
+  if (error) { msgEntrada(traduzErro(error)); return; }
+  await carregarConta(); conta.demo = false;
+  location.hash = 'painel';
+}
+async function esqueciSenha(){
+  if (!sb) { msgEntrada('Na demonstração não há senha: use "Ver demonstração do portal".'); return; }
+  const email = document.getElementById('l-email').value.trim();
+  if (!email) { msgEntrada('Digite seu e-mail no campo acima e toque de novo em "Esqueci minha senha".'); return; }
+  const { error } = await sb.auth.resetPasswordForEmail(email, {redirectTo: location.origin + location.pathname});
+  msgEntrada(error ? traduzErro(error) : 'Pronto. Enviamos um link para o seu e-mail para criar uma nova senha.', !error);
+}
+async function salvarSenha(ev){
+  ev.preventDefault();
+  const s1 = document.getElementById('l-senha').value, s2 = document.getElementById('l-senha2').value;
+  if (s1.length < 6) { msgEntrada('A senha precisa ter pelo menos 6 caracteres.'); return; }
+  if (s1 !== s2) { msgEntrada('As duas senhas não são iguais.'); return; }
+  const { error } = await sb.auth.updateUser({password: s1});
+  if (error) { msgEntrada(traduzErro(error)); return; }
+  await carregarConta(); location.hash = 'painel';
+}
+async function sair(){
+  if (sb) { try { await sb.auth.signOut(); } catch (e) {} }
+  conta.sessao = null; conta.perfil = null; conta.demo = false; cadDemo();
+  location.hash = 'inicio';
+}
+function verDemo(){ conta.demo = true; cadDemo(); location.hash = 'painel'; }
+
+// ---------- Cadastros (tabelas perfis e familiares do Supabase; na demonstração, dados de exemplo) ----------
 const CARGOS = ['—','Venerável Mestre','1º Vigilante','2º Vigilante','Orador','Secretário','Tesoureiro','Chanceler',
   'Mestre de Cerimônias','Hospitaleiro','Guarda do Templo','Cobridor','Experto','Arquiteto','Bibliotecário','Mestre de Banquetes'];
 const SITUACOES = ['Ativo','Licenciado','Irregular','Emérito','Inativo'];
@@ -1148,9 +1231,34 @@ const CAD_PADRAO = {
 };
 // No protótipo, o que for cadastrado fica guardado só neste navegador (para testar).
 let cad;
-try { cad = JSON.parse(localStorage.getItem('acacia-cadastros')) || null; } catch(e) { cad = null; }
-if (!cad || !cad.irmaos) cad = JSON.parse(JSON.stringify(CAD_PADRAO));
-const cadGuardar = () => { try { localStorage.setItem('acacia-cadastros', JSON.stringify(cad)); } catch(e) {} };
+function cadDemo(){
+  try { cad = JSON.parse(localStorage.getItem('acacia-cadastros')) || null; } catch(e) { cad = null; }
+  if (!cad || !cad.irmaos) cad = JSON.parse(JSON.stringify(CAD_PADRAO));
+}
+cadDemo();
+const cadGuardar = () => { if (logado()) return; try { localStorage.setItem('acacia-cadastros', JSON.stringify(cad)); } catch(e) {} };
+const semAcento = x => String(x||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+const maiuscula = x => x ? x[0].toUpperCase() + x.slice(1) : '';
+async function cadCarregar(){
+  if (!logado()) { cadLista(); return; }
+  const corpo = document.getElementById('cad-lista');
+  if (corpo) corpo.innerHTML = '<tr><td colspan="4" class="mudo" style="padding:40px 0">Carregando…</td></tr>';
+  const [p, f] = await Promise.all([
+    sb.from('perfis').select('id,nome,grau,cargo,cim,status,papel,data_nascimento,data_iniciacao,telefone,email,profissao').order('nome'),
+    sb.from('familiares').select('id,irmao_id,nome,parentesco,data_nascimento,telefone,email').order('nome')]);
+  if (p.error || f.error) { aviso('Não foi possível carregar: ' + traduzErro(p.error || f.error)); return; }
+  const nomePorId = Object.fromEntries(p.data.map(x => [x.id, x.nome]));
+  cad = {
+    irmaos: p.data.filter(x => x.papel !== 'cunhada').map(x => ({id:x.id, nome:x.nome, grau:maiuscula(x.grau||'aprendiz'),
+      cargo:x.cargo||'—', cim:x.cim||'', situacao:SITUACOES.find(s => semAcento(s) === x.status)||'Ativo',
+      nasc:x.data_nascimento||'', iniciacao:x.data_iniciacao||'', tel:x.telefone||'', email:x.email||'', profissao:x.profissao||''})),
+    cunhadas: f.data.filter(x => x.parentesco === 'cunhada').map(x => ({id:x.id, irmao_id:x.irmao_id, irmao:nomePorId[x.irmao_id]||'—',
+      nome:x.nome, nasc:x.data_nascimento||'', tel:x.telefone||'', email:x.email||''})),
+    sobrinhos: f.data.filter(x => /^sobrinh/.test(x.parentesco)).map(x => ({id:x.id, irmao_id:x.irmao_id, irmao:nomePorId[x.irmao_id]||'—',
+      nome:x.nome, parentesco:x.parentesco === 'sobrinha' ? 'Sobrinha' : 'Sobrinho', nasc:x.data_nascimento||''})),
+  };
+  cadLista();
+}
 const irmaos = cad.irmaos.map(i => [i.nome, i.grau, i.cargo]);
 const cadEstado = {tipo:'irmaos', busca:''};
 const TIPOS_CAD = {irmaos:'Irmão', cunhadas:'Cunhada', sobrinhos:'Sobrinho(a)'};
@@ -1170,16 +1278,22 @@ function cadLista(){
       <td class="num"><a class="link" href="javascript:void 0" onclick="cadAbrir(${i})">editar</a></td></tr>`;
   }).join('') || `<tr><td colspan="4" class="mudo" style="padding:40px 0">Nenhum cadastro encontrado.</td></tr>`;
   document.getElementById('cad-contagem').textContent = `${itens.length} ${itens.length===1?'cadastro':'cadastros'}`;
+  const nota = document.getElementById('cad-nota');
+  if (nota) nota.textContent = logado() ? 'Cadastros salvos no banco de dados da Loja.'
+    : 'Demonstração: os cadastros ficam guardados só neste navegador.';
 }
 
 const campo = (id, rot, val='', tipo='text', extra='') =>
   `<label class="campo-rot"><span class="rotulo">${rot}</span><input class="campo" id="${id}" type="${tipo}" value="${esc(val||'')}" ${extra}></label>`;
 const escolha = (id, rot, ops, val) =>
-  `<label class="campo-rot"><span class="rotulo">${rot}</span><select class="campo" id="${id}">${ops.map(o=>`<option${o===val?' selected':''}>${o}</option>`).join('')}</select></label>`;
+  `<label class="campo-rot"><span class="rotulo">${rot}</span><select class="campo" id="${id}">${ops.map(o => {
+    const [v, r] = Array.isArray(o) ? o : [o, o];
+    return `<option value="${esc(v)}"${v===val?' selected':''}>${esc(r)}</option>`; }).join('')}</select></label>`;
 
 function cadAbrir(i){
   const t = cadEstado.tipo, novo = i === undefined, x = novo ? {} : cad[t][i];
-  const nomesIrmaos = cad.irmaos.map(r => r.nome);
+  const opIrmaos = cad.irmaos.map(r => [r.id || r.nome, r.nome]);
+  if (t !== 'irmaos' && !opIrmaos.length) { aviso('Cadastre primeiro um irmão.'); return; }
   let campos;
   if (t === 'irmaos') campos =
     campo('c-nome','Nome completo',x.nome,'text','required autocomplete="off"') +
@@ -1187,10 +1301,11 @@ function cadAbrir(i){
     `<div class="form-2">${campo('c-cim','CIM',x.cim,'text','inputmode="numeric"')}${escolha('c-situacao','Situação',SITUACOES,x.situacao||'Ativo')}</div>` +
     `<div class="form-2">${campo('c-nasc','Nascimento',x.nasc,'date')}${campo('c-iniciacao','Iniciação',x.iniciacao,'date')}</div>` +
     `<div class="form-2">${campo('c-tel','Telefone / WhatsApp',x.tel,'tel')}${campo('c-email','E-mail',x.email,'email')}</div>` +
-    campo('c-profissao','Profissão',x.profissao);
+    campo('c-profissao','Profissão',x.profissao) +
+    '<p class="nota">O e-mail liga este cadastro ao login do irmão quando ele aceitar o convite.</p>';
   else campos =
     campo('c-nome','Nome completo',x.nome,'text','required autocomplete="off"') +
-    `<div class="form-2">${escolha('c-irmao','Irmão',nomesIrmaos,x.irmao||nomesIrmaos[0])}` +
+    `<div class="form-2">${escolha('c-irmao','Irmão',opIrmaos,x.irmao_id||x.irmao||opIrmaos[0][0])}` +
       (t === 'sobrinhos' ? escolha('c-parentesco','Parentesco',['Sobrinho','Sobrinha'],x.parentesco||'Sobrinho') : campo('c-nasc','Nascimento',x.nasc,'date')) + `</div>` +
     (t === 'sobrinhos' ? campo('c-nasc','Nascimento',x.nasc,'date')
       : `<div class="form-2">${campo('c-tel','Telefone / WhatsApp',x.tel,'tel')}${campo('c-email','E-mail',x.email,'email')}</div>`);
@@ -1211,10 +1326,27 @@ function cadFechar(){
   p.classList.remove('aberto'); document.body.style.overflow = '';
   setTimeout(() => p.remove(), 250);
 }
-function cadSalvar(i){
+async function cadSalvar(i){
   const v = id => (document.getElementById(id)?.value || '').trim();
   const nome = v('c-nome'); if (!nome) { document.getElementById('c-nome').focus(); return; }
   const t = cadEstado.tipo;
+  if (logado()) {
+    const nulo = x => x || null;
+    const linha = t === 'irmaos'
+      ? {nome, grau:v('c-grau').toLowerCase(), cargo:v('c-cargo'), cim:nulo(v('c-cim')), status:semAcento(v('c-situacao')),
+         data_nascimento:nulo(v('c-nasc')), data_iniciacao:nulo(v('c-iniciacao')), telefone:nulo(v('c-tel')),
+         email:nulo(v('c-email').toLowerCase()), profissao:nulo(v('c-profissao'))}
+      : t === 'cunhadas'
+      ? {nome, irmao_id:v('c-irmao'), parentesco:'cunhada', data_nascimento:nulo(v('c-nasc')), telefone:nulo(v('c-tel')), email:nulo(v('c-email').toLowerCase())}
+      : {nome, irmao_id:v('c-irmao'), parentesco:v('c-parentesco').toLowerCase(), data_nascimento:nulo(v('c-nasc'))};
+    const tabela = t === 'irmaos' ? 'perfis' : 'familiares', id = i === undefined ? null : cad[t][i].id;
+    const b = document.querySelector('#cad-form button[type=submit]'); if (b) { b.disabled = true; b.textContent = 'Salvando…'; }
+    const r = id ? await sb.from(tabela).update(linha).eq('id', id).select() : await sb.from(tabela).insert(linha).select();
+    if (b) { b.disabled = false; b.textContent = 'Salvar'; }
+    if (r.error) { aviso('Não foi possível salvar: ' + traduzErro(r.error)); return; }
+    if (!r.data || !r.data.length) { aviso('Você não tem permissão para isso (somente a Secretaria).'); return; }
+    cadFechar(); await cadCarregar(); aviso(id ? 'Alterações salvas' : 'Cadastro salvo'); return;
+  }
   const reg = t === 'irmaos'
     ? {nome, grau:v('c-grau'), cargo:v('c-cargo'), cim:v('c-cim'), situacao:v('c-situacao'), nasc:v('c-nasc'), iniciacao:v('c-iniciacao'), tel:v('c-tel'), email:v('c-email'), profissao:v('c-profissao')}
     : t === 'cunhadas' ? {nome, irmao:v('c-irmao'), nasc:v('c-nasc'), tel:v('c-tel'), email:v('c-email')}
@@ -1223,9 +1355,15 @@ function cadSalvar(i){
   cad[t].sort((a,b) => a.nome.localeCompare(b.nome, 'pt-BR'));
   cadGuardar(); cadFechar(); cadLista(); aviso(i === undefined ? 'Cadastro salvo' : 'Alterações salvas');
 }
-function cadExcluir(i){
+async function cadExcluir(i){
   const t = cadEstado.tipo;
   if (!confirm(`Excluir o cadastro de ${cad[t][i].nome}?`)) return;
+  if (logado()) {
+    const r = await sb.from(t === 'irmaos' ? 'perfis' : 'familiares').delete().eq('id', cad[t][i].id).select();
+    if (r.error) { aviso('Não foi possível excluir: ' + traduzErro(r.error)); return; }
+    if (!r.data || !r.data.length) { aviso('Você não tem permissão para isso (somente a Secretaria).'); return; }
+    cadFechar(); await cadCarregar(); aviso('Cadastro excluído'); return;
+  }
   cad[t].splice(i,1); cadGuardar(); cadFechar(); cadLista(); aviso('Cadastro excluído');
 }
 function aviso(txt){
@@ -1356,18 +1494,18 @@ titulos.admin = 'Administração';
 const layoutPt = (r, corpo) => { const m = 'menu-pt-' + r; return `<div class="portal">
   <input type="checkbox" id="${m}" class="menu-toggle" aria-label="Abrir menu">
   <header class="barra-pt"><label for="${m}" class="botao-menu">${ICONE('menu')}<span>Menu</span></label>
-    <span class="barra-tit">${titulos[r]}</span><span class="avatar" title="Paulo S. · Tesoureiro">PS</span></header>
+    <span class="barra-tit">${titulos[r]}</span><span class="avatar" title="${esc(usuarioNome())} · ${esc(usuarioPapel())}">${iniciais(usuarioNome())}</span></header>
   <label for="${m}" class="veu" aria-hidden="true"></label>
   <aside aria-label="Menu do portal">
-    <div class="gaveta-topo"><span class="avatar">PS</span><div><b>Paulo S.</b><small>Tesoureiro · Loja nº 321</small></div>
+    <div class="gaveta-topo"><span class="avatar">${iniciais(usuarioNome())}</span><div><b>${esc(usuarioNome())}</b><small>${esc(usuarioPapel())} · Loja nº 321</small></div>
       <label for="${m}" class="gaveta-fechar" aria-label="Fechar menu">${ICONE('fechar')}</label></div>
     <a class="marca" href="#inicio">${ESQUADRO('marca-logo')}<span>Acácia da Serra</span></a><span class="rotulo">Portal do obreiro</span>
     <nav class="gaveta-nav">${ptNav.map(([g,itens]) => `<span class="grupo">${g}</span>` +
       itens.map(([k,n,ic]) => `<a href="#${k}" class="${r===k?'ativo':''}">${ICONE(ic)}<span>${n}</span></a>`).join('')).join('')}</nav>
     <div class="gaveta-pe"><a class="sec" href="#inicio">${ICONE('voltar')}<span>Voltar ao site</span></a>
-      <a class="sec sair" href="#inicio">${ICONE('sair')}<span>Sair</span></a></div>
+      <a class="sec sair" href="#inicio" onclick="sair();return false">${ICONE('sair')}<span>Sair</span></a></div>
   </aside>
-  <main class="pt"><div class="cab"><h2>${titulos[r]}</h2><div class="quem">Paulo S.<br>Tesoureiro</div></div>${corpo}</main></div>`; };
+  <main class="pt"><div class="cab"><h2>${titulos[r]}</h2><div class="quem">${esc(usuarioNome())}<br>${esc(usuarioPapel())}</div></div>${corpo}</main></div>`; };
 
 const evLinha = (e, acao=true) => `<div class="ev"><div class="d">${e.d}<small>${e.m}</small></div>
   <div><div class="t">${e.t}</div><div class="s">${e.s}</div></div>${acao?'<a href="#">Confirmar</a>':'<span></span>'}</div>`;
@@ -1442,7 +1580,7 @@ servicos: () => `<div class="filtros"><input class="campo busca" placeholder="O 
   <select class="campo"><option>Todas as áreas</option><option>Saúde</option><option>Construção</option><option>Jurídico</option></select>
   <button class="botao vazio">Oferecer um serviço</button></div>
   <div class="grade">${servicos.map(s=>`<div class="item"><span class="rotulo">${s[1]}</span><h3>${s[0]}</h3><p>${s[2]}</p><a class="link" href="#">Contato</a></div>`).join('')}</div>`,
-cadastros: () => { setTimeout(cadLista); return `<div class="filtros">
+cadastros: () => { setTimeout(cadCarregar); return `<div class="filtros">
     <select class="campo" aria-label="Tipo de cadastro" onchange="cadEstado.tipo=this.value;cadLista()">
       <option value="irmaos"${cadEstado.tipo==='irmaos'?' selected':''}>Irmãos</option>
       <option value="cunhadas"${cadEstado.tipo==='cunhadas'?' selected':''}>Cunhadas</option>
@@ -1452,7 +1590,7 @@ cadastros: () => { setTimeout(cadLista); return `<div class="filtros">
   <div class="rolagem"><table class="cad-tabela"><thead><tr id="cad-cab"><th>Nome</th><th>Grau</th><th class="col-3">Cargo</th><th class="num"></th></tr></thead>
     <tbody id="cad-lista">${cad.irmaos.map(i=>`<tr><td>${esc(i.nome)}</td><td class="mudo">${i.grau}</td><td class="mudo col-3">${i.cargo}</td><td class="num"><a class="link" href="#">editar</a></td></tr>`).join('')}</tbody></table></div>
   <p class="nota" id="cad-contagem"></p>
-  <p class="nota">Nesta versão de teste, os cadastros ficam guardados só neste navegador.</p>`; },
+  <p class="nota" id="cad-nota"></p>`; },
 admin: () => `<div class="duas-pt">
   <div class="bloco"><span class="rotulo">Usuários</span><table><tr><th>Nome</th><th>Acesso</th><th class="num">Último acesso</th></tr>
   ${[['Antônio R.','Venerável Mestre','hoje'],['Paulo S.','Tesoureiro','hoje'],['Jorge L.','Secretário','ontem'],['Ana','Cunhada','há 5 dias']].map(u=>`<tr><td>${u[0]}</td><td class="mudo">${u[1]}</td><td class="num mudo">${u[2]}</td></tr>`).join('')}</table>
@@ -1461,17 +1599,28 @@ admin: () => `<div class="duas-pt">
   <input class="campo" placeholder="Número da Loja" value="321"><input class="campo" placeholder="Endereço do templo" value="Rua Felisbino Monteiro, 49"><input class="campo" placeholder="Dia e horário das sessões" value="Segundas-feiras, às 20h"><input class="campo" placeholder="E-mail de contato"><div><button class="botao">Salvar</button></div></div></div></div>`,
 };
 
-const login = () => `<div class="entrada">
+const telaEntrada = (titulo, formulario) => `<div class="entrada">
   <div class="entrada-marca">${LOGO('logo-entrada')}<p>A∴R∴L∴S∴ Acácia da Serra nº 321<br>Oriente de Sobradinho, RS</p></div>
   <div class="entrada-form"><a class="voltar" href="#inicio">← Voltar ao site</a>
-    <div class="caixa"><span class="rotulo">Portal do obreiro</span><h2>Entrar</h2>
-      <div class="form">
-        <input class="campo" type="email" placeholder="E-mail" autocomplete="username">
-        <input class="campo" type="password" placeholder="Senha" autocomplete="current-password">
-        <a class="botao" href="#painel">Entrar</a>
-      </div>
-      <p class="nota">Acesso por convite da Secretaria. Esqueceu a senha? Fale com o Secretário.</p>
-    </div></div></div>`;
+    <div class="caixa"><span class="rotulo">Portal do obreiro</span><h2>${titulo}</h2>${formulario}</div></div></div>`;
+const login = () => telaEntrada('Entrar', `
+  <form class="form" action="#painel" onsubmit="entrar(event)">
+    <input class="campo" id="l-email" type="email" placeholder="E-mail" autocomplete="username">
+    <input class="campo" id="l-senha" type="password" placeholder="Senha" autocomplete="current-password">
+    <button type="submit" class="botao">Entrar</button>
+  </form>
+  <p class="nota" id="l-msg" role="status"></p>
+  <p class="nota links-entrada"><a class="link" href="javascript:void 0" onclick="esqueciSenha()">Esqueci minha senha</a>
+    <a class="link" href="#painel" onclick="verDemo();return false">Ver demonstração do portal</a></p>
+  <p class="nota">Acesso por convite da Secretaria.</p>`);
+const definirSenha = () => telaEntrada('Criar senha', `
+  <form class="form" onsubmit="salvarSenha(event)">
+    <input class="campo" id="l-senha" type="password" placeholder="Nova senha (mínimo 6 caracteres)" autocomplete="new-password">
+    <input class="campo" id="l-senha2" type="password" placeholder="Repita a senha" autocomplete="new-password">
+    <button type="submit" class="botao">Salvar e entrar</button>
+  </form>
+  <p class="nota" id="l-msg" role="status"></p>
+  <p class="nota">${conta.sessao ? 'Conta: ' + esc(conta.sessao.user.email) : 'Abra esta página pelo link do convite ou da troca de senha que chegou no seu e-mail.'}</p>`);
 
 function render(){
   // ?so=<seção> mostra só uma seção do site público (para gerar o PDF de aprovação)
@@ -1496,14 +1645,30 @@ function render(){
     return;
   }
   window.onscroll = null;
-  if (r === 'login') app.innerHTML = login();
-  else if (T[r]) app.innerHTML = layoutPt(r, T[r]());
+  if (r === 'login') app.innerHTML = (logado() ? (location.hash = 'painel', '') : login());
+  else if (r === 'definir-senha') app.innerHTML = definirSenha();
+  else if (T[r]) app.innerHTML = (sb && !logado() && !conta.demo) ? login() : layoutPt(r, T[r]());
   else { location.hash = 'inicio'; return; }
   scrollTo(0,0);
 }
 // com scripts, a página é redesenhada (o conteúdo acima é a versão que abre sem scripts)
 document.getElementById('app').innerHTML = '';
-addEventListener('hashchange', render); render();
+addEventListener('hashchange', render);
+// Ao abrir: se veio de um link de convite ou de troca de senha (e-mail), o Supabase lê o token do endereço primeiro.
+(async () => {
+  const h = location.hash, tipo = (h.match(/type=([a-z]+)/) || [])[1];
+  const vemDoEmail = /access_token=|error_description=/.test(h);
+  if (sb) {
+    try { await carregarConta(); } catch (e) {}
+    sb.auth.onAuthStateChange((evento, sessao) => {
+      conta.sessao = sessao;
+      if (evento === 'PASSWORD_RECOVERY') location.hash = 'definir-senha';
+    });
+  }
+  if (vemDoEmail) history.replaceState(null, '', location.pathname + location.search +
+    ((tipo === 'invite' || tipo === 'recovery') && logado() ? '#definir-senha' : logado() ? '#painel' : '#login'));
+  render();
+})();
 </script>
 </body>
 </html>
