@@ -1,0 +1,1353 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Acácia da Serra — versão de teste</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+/* Paleta inspirada no Rito Escocês Antigo e Aceito: carmesim, preto quente, branco e ouro */
+:root{
+  --papel:#f8f4ef; --branco:#fdfbf8; --tinta:#241a1a; --mudo:#86797a; --linha:#e8dcd5; --ouro:#b08d4a;
+  --rubro:#7b1a20; --rubro-esc:#4c0e13; --claro:#f6ebe6; --claro-mudo:#d7b9b5;
+  color-scheme:light;
+  --serif:"Cormorant Garamond", Georgia, serif; --sans:Inter, system-ui, sans-serif;
+}
+
+*{box-sizing:border-box}
+html{-webkit-font-smoothing:antialiased;scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--papel);color:var(--tinta);font:300 15px/1.75 var(--sans)}
+a{color:inherit;text-decoration:none}
+h1,h2,h3{font-family:var(--serif);font-weight:300;line-height:1.08;margin:0;letter-spacing:-.01em}
+p{margin:0}
+.wrap{max-width:1080px;margin:0 auto;padding:0 32px}
+@media(max-width:640px){.wrap{padding:0 20px}}
+
+.rotulo{font:400 11px/1.4 var(--sans);letter-spacing:.22em;text-transform:uppercase;color:var(--mudo)}
+.link{font-size:13px;letter-spacing:.04em;border-bottom:1px solid var(--linha);padding-bottom:3px;transition:border-color .2s}
+.link:hover{border-color:var(--rubro)}
+.mudo{color:var(--mudo)}
+
+/* ---------- topo público (fixo; claro sobre o vermelho, papel ao rolar) ---------- */
+header.pub{position:fixed;top:0;left:0;right:0;z-index:20;color:var(--claro);transition:background .3s,color .3s,box-shadow .3s}
+header.pub.rolado{background:color-mix(in srgb,var(--papel) 94%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:var(--tinta);box-shadow:0 1px 0 var(--linha)}
+header.pub .wrap{display:flex;align-items:center;height:72px}
+.marca{font:400 21px var(--serif);letter-spacing:.02em}
+nav.pub{margin-left:auto;display:flex;gap:34px;align-items:center}
+nav.pub a{font-size:12px;letter-spacing:.14em;text-transform:uppercase;opacity:.7;transition:opacity .2s}
+nav.pub a:hover,nav.pub a.ativo{opacity:1}
+nav.pub .acesso{opacity:1;border-left:1px solid currentColor;padding-left:34px;border-color:color-mix(in srgb,currentColor 30%,transparent)}
+/* ---------- menu lateral (gaveta) para celular: funciona mesmo sem scripts ---------- */
+.menu-toggle{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+.ico{width:20px;height:20px;flex-shrink:0;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.botao-menu{display:none;margin-left:auto;align-items:center;gap:10px;padding:12px 0 12px 8px;cursor:pointer;
+  border:0;background:none;
+  font:400 12px var(--sans);letter-spacing:.14em;text-transform:uppercase;-webkit-tap-highlight-color:transparent;user-select:none}
+.botao-menu .ico{width:18px;height:18px}
+.veu{display:none;position:fixed;inset:0;z-index:40;background:rgba(30,10,12,.46);opacity:0;pointer-events:none;transition:opacity .25s}
+.menu-toggle:checked ~ .veu{opacity:1;pointer-events:auto}
+body:has(.menu-toggle:checked){overflow:hidden}
+.gaveta{display:none}
+.gaveta-topo{display:flex;align-items:center;gap:14px;padding:20px 12px 20px 20px;background:var(--rubro-esc);color:var(--claro);--fundo-simbolo:var(--rubro-esc)}
+.gaveta-topo b{display:block;font:400 20px/1.2 var(--serif)}
+.gaveta-topo small{display:block;font-size:11px;letter-spacing:.06em;color:var(--claro-mudo);margin-top:3px}
+.gaveta-logo{width:32px;height:auto;flex-shrink:0;stroke-width:2.4}
+.gaveta-logo *{stroke-width:inherit}
+.gaveta-fechar{margin-left:auto;padding:10px;cursor:pointer;display:grid;place-items:center;-webkit-tap-highlight-color:transparent}
+.gaveta-fechar .ico{width:22px;height:22px}
+.gaveta-nav{padding:8px 0 16px;flex:1}
+.gaveta-nav .grupo{display:block;font:400 10.5px var(--sans);letter-spacing:.2em;text-transform:uppercase;color:var(--mudo);padding:20px 24px 8px}
+.gaveta-nav a{display:flex;align-items:center;gap:16px;padding:13px 24px;font-size:15.5px;font-weight:400;color:var(--tinta);border-left:2px solid transparent}
+.gaveta-nav a .ico{color:var(--mudo)}
+.gaveta-nav a.ativo{border-left-color:var(--rubro);background:color-mix(in srgb,var(--rubro) 6%,transparent);color:var(--rubro)}
+.gaveta-nav a.ativo .ico{color:var(--rubro)}
+.gaveta-pe{padding:16px 20px calc(28px + env(safe-area-inset-bottom));border-top:1px solid var(--linha);display:grid;gap:4px}
+.gaveta-pe .botao{display:flex;align-items:center;justify-content:center;gap:10px}
+.gaveta-pe .botao .ico{width:18px;height:18px}
+.gaveta-pe a.sec{display:flex;align-items:center;gap:16px;padding:12px 4px;font-size:15.5px;font-weight:400;color:var(--tinta)}
+.gaveta-pe a.sec .ico{color:var(--mudo)}
+.gaveta-pe a.sair,.gaveta-pe a.sair .ico{color:var(--rubro)}
+.avatar{width:38px;height:38px;border-radius:50%;flex-shrink:0;display:grid;place-items:center;font:500 13px var(--sans);letter-spacing:.04em;
+  background:color-mix(in srgb,var(--claro) 16%,transparent);color:var(--claro);border:1px solid color-mix(in srgb,var(--claro) 28%,transparent)}
+@media(max-width:860px){
+  .botao-menu{display:inline-flex}
+  nav.pub{display:none}
+  .veu{display:block}
+  .gaveta{display:flex;flex-direction:column;position:fixed;top:0;bottom:0;left:0;z-index:50;width:min(320px,86vw);background:var(--papel);color:var(--tinta);
+    transform:translateX(-102%);transition:transform .28s cubic-bezier(.2,.7,.2,1);box-shadow:8px 0 32px rgba(30,10,12,.2);overflow-y:auto;-webkit-overflow-scrolling:touch}
+  .menu-toggle:checked ~ .gaveta{transform:none}
+}
+
+/* ---------- abertura em vermelho ---------- */
+.abertura{background:var(--rubro);color:var(--claro);min-height:100svh;display:flex;align-items:center;position:relative;overflow:hidden}
+.abertura::after{content:"";position:absolute;inset:0;background:radial-gradient(120% 90% at 85% 50%,transparent 40%,var(--rubro-esc) 100%);pointer-events:none}
+.abertura .wrap{width:100%;display:grid;grid-template-columns:1.2fr .8fr;align-items:center;gap:48px;padding-top:120px;padding-bottom:96px;position:relative;z-index:1}
+.abertura .rotulo{color:var(--claro-mudo)}
+.abertura h1{font-size:clamp(56px,10vw,120px);margin:28px 0 32px}
+.abertura p{max-width:420px;font-size:16px;color:var(--claro-mudo);margin-bottom:44px}
+.abertura .link{border-color:color-mix(in srgb,var(--claro) 35%,transparent)}
+.abertura .link:hover{border-color:var(--claro)}
+.abertura{--fundo-simbolo:var(--rubro)}
+.emblema{justify-self:end;width:100%;max-width:400px;color:var(--claro)}
+.logo-texto{letter-spacing:2.4px}
+.marca{display:flex;align-items:center;gap:12px}
+.marca-logo{width:26px;height:auto;flex-shrink:0;stroke-width:2.6;--fundo-simbolo:transparent}
+.marca-logo *{stroke-width:inherit}
+header.pub .marca-logo{--fundo-simbolo:var(--rubro)}
+header.pub.rolado .marca-logo,header.pub.menu-aberto .marca-logo{--fundo-simbolo:var(--papel)}
+aside .marca-logo{--fundo-simbolo:var(--rubro-esc)}
+.esquadro{width:96px;height:auto;color:var(--claro-mudo);margin:0 auto 36px;display:block}
+.rolar{position:absolute;left:50%;bottom:28px;transform:translateX(-50%);z-index:1;width:1px;height:48px;background:linear-gradient(var(--claro-mudo),transparent)}
+@media(max-width:860px){
+  .abertura .wrap{grid-template-columns:1fr;padding-top:112px;padding-bottom:88px}
+  .emblema{order:-1;justify-self:start;max-width:168px;margin-bottom:-8px}
+}
+
+/* ---------- seções ---------- */
+.secao{padding:120px 0}
+.secao + .secao{border-top:1px solid var(--linha)}
+.duas{display:grid;grid-template-columns:1fr 1.4fr;gap:64px}
+@media(max-width:760px){.duas{grid-template-columns:1fr;gap:28px}.secao{padding:80px 0}}
+.titulo-pg{font-size:clamp(42px,6vw,68px);margin:18px 0 0}
+.titulo-pg::after{content:"";display:block;width:40px;height:1px;background:var(--rubro);margin-top:28px}
+.texto p+p{margin-top:1.2em}
+.texto{max-width:560px;font-size:16px}
+
+.faixa{background:var(--rubro-esc);color:var(--claro);padding:120px 0;text-align:center;--fundo-simbolo:var(--rubro-esc)}
+.faixa .rotulo{color:var(--claro-mudo)}
+.faixa blockquote{font:300 clamp(28px,4.2vw,46px)/1.25 var(--serif);max-width:820px;margin:28px auto 0}
+.faixa .tri{display:flex;justify-content:center;gap:clamp(20px,6vw,72px);margin-top:56px;font:400 11px var(--sans);letter-spacing:.28em;text-transform:uppercase;color:var(--claro-mudo)}
+@media(max-width:600px){.faixa{padding:88px 0}.faixa .tri{flex-direction:column;gap:14px}}
+
+.destaque{border-left:1px solid var(--rubro);padding-left:24px;margin-top:56px}
+.destaque h3{font-size:30px;margin:10px 0 8px}
+
+.lista{list-style:none;margin:0;padding:0}
+.lista li{display:grid;grid-template-columns:160px 1fr auto;gap:24px;padding:22px 0;border-bottom:1px solid var(--linha);align-items:baseline}
+.lista li:first-child{border-top:1px solid var(--linha)}
+.lista .t{font:400 22px var(--serif)}
+@media(max-width:600px){.lista li{grid-template-columns:1fr;gap:2px;padding:18px 0}}
+
+.campo{width:100%;border:0;border-bottom:1px solid var(--linha);background:transparent;padding:12px 0;font:300 16px var(--sans);color:var(--tinta);outline:none;border-radius:0}
+.campo:focus{border-color:var(--rubro)}
+textarea.campo{resize:vertical}
+.botao{display:inline-block;background:var(--rubro);color:#fbf3f0;border:0;padding:14px 28px;font:400 12px var(--sans);letter-spacing:.16em;text-transform:uppercase;cursor:pointer;border-radius:0;transition:background .2s}
+.botao:hover{background:var(--rubro-esc)}
+.botao.vazio{background:transparent;color:var(--tinta);border:1px solid var(--linha)}
+.botao.vazio:hover{border-color:var(--rubro);color:var(--rubro)}
+@media(max-width:600px){.form-contato{grid-template-columns:1fr !important}.form-contato .botao{width:100%}}
+
+footer.pub{background:var(--rubro-esc);color:var(--claro-mudo)}
+footer.pub .wrap{display:flex;justify-content:space-between;align-items:center;min-height:96px;gap:20px;font-size:12px;flex-wrap:wrap}
+footer.pub .redes{display:flex;gap:24px}
+footer.pub .redes a:hover{color:var(--claro)}
+@media(max-width:600px){footer.pub .wrap{padding:32px 20px;flex-direction:column;align-items:flex-start}}
+
+/* ---------- portal ---------- */
+.portal{display:grid;grid-template-columns:232px 1fr;min-height:100vh}
+aside{padding:32px 28px 24px;display:flex;flex-direction:column;background:var(--rubro-esc);color:var(--claro);position:sticky;top:0;height:100vh;overflow-y:auto}
+aside .marca{font-size:19px;margin-bottom:4px}
+aside .rotulo{margin:0 0 32px;color:var(--claro-mudo)}
+aside .gaveta-topo{display:none}
+aside .gaveta-nav{padding:0;flex:none}
+aside .gaveta-nav .grupo{padding:24px 0 8px;color:color-mix(in srgb,var(--claro) 48%,transparent)}
+aside .gaveta-nav .grupo:first-child{padding-top:0}
+aside .gaveta-nav a{padding:8px 0;gap:12px;font-size:14px;color:var(--claro-mudo);border-left:0;transition:color .2s}
+aside .gaveta-nav a .ico{width:17px;height:17px;color:inherit;opacity:.75}
+aside .gaveta-nav a:hover{color:var(--claro)}
+aside .gaveta-nav a.ativo{color:var(--claro);background:none}
+aside .gaveta-nav a.ativo .ico{color:var(--ouro);opacity:1}
+aside .gaveta-pe{margin-top:auto;padding:16px 0 0;border-top:1px solid color-mix(in srgb,var(--claro) 14%,transparent)}
+aside .gaveta-pe a.sec,aside .gaveta-pe a.sec .ico{color:var(--claro-mudo)}
+aside .gaveta-pe a.sec{font-size:13px;padding:6px 0;gap:12px}
+aside .gaveta-pe a.sec .ico{width:16px;height:16px}
+.barra-pt{display:none}
+main.pt{padding:48px 56px 80px;min-width:0;max-width:1100px}
+.cab{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;padding-bottom:28px;margin-bottom:40px;border-bottom:1px solid var(--linha);flex-wrap:wrap}
+.cab h2{font-size:44px}
+.cab .quem{font-size:12px;color:var(--mudo);text-align:right}
+@media(max-width:860px){
+  .portal{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr}
+  aside,main.pt{min-width:0}
+  .barra-pt{display:flex;align-items:center;gap:14px;position:sticky;top:0;z-index:30;background:var(--rubro-esc);color:var(--claro);padding:12px 16px;box-shadow:0 1px 0 rgba(0,0,0,.08)}
+  .barra-pt .botao-menu{margin:0;padding:12px 8px 12px 0}
+  .barra-tit{font:400 20px/1.2 var(--serif);flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .barra-pt .avatar{width:34px;height:34px;font-size:12px}
+  .cab{display:none}
+  aside{position:fixed;top:0;bottom:0;left:0;height:auto;z-index:50;width:min(320px,86vw);padding:0;background:var(--papel);color:var(--tinta);
+    transform:translateX(-102%);transition:transform .28s cubic-bezier(.2,.7,.2,1);box-shadow:8px 0 32px rgba(30,10,12,.2);overflow-y:auto;-webkit-overflow-scrolling:touch}
+  .menu-toggle:checked ~ aside{transform:none}
+  aside > .marca,aside > .rotulo{display:none}
+  aside .gaveta-topo{display:flex}
+  aside .gaveta-nav{padding:8px 0 16px;flex:1}
+  aside .gaveta-nav .grupo{padding:20px 24px 8px;color:var(--mudo)}
+  aside .gaveta-nav .grupo:first-child{padding-top:20px}
+  aside .gaveta-nav a{padding:13px 24px;gap:16px;font-size:15.5px;color:var(--tinta);border-left:2px solid transparent}
+  aside .gaveta-nav a .ico{width:20px;height:20px;color:var(--mudo);opacity:1}
+  aside .gaveta-nav a.ativo{border-left-color:var(--rubro);background:color-mix(in srgb,var(--rubro) 6%,transparent);color:var(--rubro)}
+  aside .gaveta-nav a.ativo .ico{color:var(--rubro)}
+  aside .gaveta-pe{margin-top:0;padding:16px 20px 28px;border-top:1px solid var(--linha)}
+  aside .gaveta-pe a.sec{font-size:15.5px;padding:12px 4px;gap:16px;color:var(--tinta)}
+  aside .gaveta-pe a.sec .ico{width:20px;height:20px;color:var(--mudo)}
+  aside .gaveta-pe a.sair,aside .gaveta-pe a.sair .ico{color:var(--rubro)}
+  main.pt{padding:28px 20px 64px}
+  .cab h2{font-size:34px}
+}
+
+/* indicadores: mesma fonte, mesmo tamanho e algarismos alinhados em todos os quadros */
+.numeros{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--linha);border-bottom:1px solid var(--linha);margin-bottom:56px}
+.numeros > div{padding:24px 24px 26px;border-left:1px solid var(--linha);min-width:0;display:flex;flex-direction:column;justify-content:space-between}
+.numeros > div:first-child{border-left:0;padding-left:0}
+.numeros .v{font:300 30px/1.15 var(--sans);letter-spacing:-.02em;font-variant-numeric:tabular-nums lining-nums;margin-top:14px;white-space:nowrap;color:var(--tinta)}
+.numeros .v .moeda,.numeros .v .unid{font-size:.55em;letter-spacing:0;color:var(--mudo);margin-right:.3em;vertical-align:.32em}
+.numeros .v .unid{margin:0 0 0 .2em;vertical-align:baseline}
+@media(max-width:960px){
+  .numeros{grid-template-columns:1fr 1fr}
+  .numeros > div:nth-child(odd){border-left:0;padding-left:0}
+  .numeros > div:nth-child(n+3){border-top:1px solid var(--linha)}
+}
+@media(max-width:600px){
+  .numeros > div{padding:18px 0 20px 16px}
+  .numeros > div:nth-child(odd){padding-left:0;padding-right:16px}
+  .numeros .v{font-size:23px;margin-top:10px}
+}
+
+.bloco{margin-bottom:56px}
+.bloco > .rotulo{display:block;margin-bottom:18px}
+.duas-pt{display:grid;grid-template-columns:1.6fr 1fr;gap:56px}
+@media(max-width:960px){.duas-pt{grid-template-columns:1fr;gap:0}}
+
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{font:400 11px var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--mudo);text-align:left;padding:0 12px 12px 0;border-bottom:1px solid var(--linha)}
+td{padding:16px 12px 16px 0;border-bottom:1px solid var(--linha);vertical-align:baseline}
+td.num,th.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;padding-right:0}
+.rolagem{overflow-x:auto}
+
+.ev{display:grid;grid-template-columns:64px 1fr auto;gap:20px;padding:18px 0;border-bottom:1px solid var(--linha);align-items:baseline}
+.ev .d{font:300 26px/1 var(--sans);letter-spacing:-.02em;font-variant-numeric:tabular-nums lining-nums}
+.ev .d small{display:block;font:400 10px var(--sans);letter-spacing:.18em;text-transform:uppercase;color:var(--mudo);margin-top:6px}
+.ev .t{font-size:15px;font-weight:400}
+.ev .s{font-size:13px;color:var(--mudo)}
+.ev a{font-size:12px;letter-spacing:.06em;color:var(--mudo)}
+.ev a:hover{color:var(--tinta)}
+
+.barras .item{display:grid;grid-template-columns:1fr 1.4fr 110px;gap:20px;align-items:center;padding:14px 0;border-bottom:1px solid var(--linha);font-size:14px}
+.barras .trilho{height:2px;background:var(--linha)}
+.barras .trilho i{display:block;height:100%;background:var(--tinta)}
+@media(max-width:600px){.barras .item{grid-template-columns:1fr auto}.barras .trilho{grid-column:1/-1;order:3}}
+
+.filtros{display:flex;gap:28px;align-items:flex-end;flex-wrap:wrap;margin-bottom:32px}
+.filtros .campo{width:auto;min-width:160px}
+.filtros .busca{flex:1;min-width:220px}
+.filtros .botao{margin-left:auto}
+select.campo{appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--mudo) 50%),linear-gradient(135deg,var(--mudo) 50%,transparent 50%);background-position:calc(100% - 10px) 55%,calc(100% - 5px) 55%;background-size:5px 5px;background-repeat:no-repeat;padding-right:24px}
+
+.grade{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));border-top:1px solid var(--linha)}
+.grade .item{padding:28px 28px 28px 0;border-bottom:1px solid var(--linha)}
+.grade .item h3{font-size:24px;margin:10px 0 8px}
+.grade .item p{font-size:13px;color:var(--mudo)}
+.grade .item a{display:inline-block;margin-top:16px}
+
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:20px 28px;align-items:end}
+.nota{font-size:13px;color:var(--mudo);margin-top:16px}
+.aviso{font-size:14px;padding:0 0 0 20px;border-left:1px solid var(--rubro);margin-bottom:48px;color:var(--tinta)}
+
+/* login */
+.entrada{min-height:100vh;display:grid;grid-template-columns:1fr 1fr}
+.entrada-marca{background:var(--rubro);color:var(--claro);--fundo-simbolo:var(--rubro);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:36px;padding:64px 48px;text-align:center;position:relative;overflow:hidden}
+.entrada-marca::after{content:"";position:absolute;inset:0;background:radial-gradient(110% 80% at 50% 45%,transparent 45%,var(--rubro-esc) 100%);pointer-events:none}
+.entrada-marca > *{position:relative;z-index:1}
+.logo-entrada{width:min(300px,70%);height:auto}
+.entrada-marca p{font:400 11px/2 var(--sans);letter-spacing:.22em;text-transform:uppercase;color:var(--claro-mudo)}
+.entrada-form{display:flex;flex-direction:column;justify-content:center;padding:64px 72px;position:relative}
+.entrada-form .voltar{position:absolute;top:36px;left:72px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--mudo);border:0}
+.entrada-form .voltar:hover{color:var(--rubro)}
+.entrada .caixa{width:100%;max-width:360px}
+.entrada h2{font-size:52px;margin:16px 0 40px}
+.entrada .form{grid-template-columns:1fr;gap:22px}
+.entrada .botao{display:block;width:100%;text-align:center;margin-top:16px}
+.entrada .nota{margin-top:32px}
+@media(max-width:760px){
+  .entrada{grid-template-columns:1fr;grid-template-rows:auto 1fr}
+  .entrada-marca{padding:76px 20px 40px;gap:22px}
+  .logo-entrada{width:150px}
+  .entrada{position:relative}
+  .entrada-form{padding:36px 20px 56px;justify-content:flex-start;position:static}
+  .entrada-form .voltar{top:24px;left:20px;color:var(--claro-mudo);z-index:2}
+  .entrada h2{font-size:42px;margin:12px 0 28px}
+}
+
+/* repositório de trabalhos */
+.envio{display:none;padding:28px 0 36px;border-top:1px solid var(--linha);margin-bottom:8px}
+.envio.aberto{display:block}
+.soltar{display:block;border:1px dashed var(--linha);padding:40px 20px;text-align:center;font-size:14px;cursor:pointer;transition:border-color .2s,background .2s}
+.soltar:hover,.soltar.sobre{border-color:var(--tinta)}
+.soltar.sobre{background:var(--branco)}
+.arquivos td{padding:14px 12px 14px 0}
+.arq{display:flex;gap:16px;align-items:center}
+.arq b{display:block;font-weight:400}
+.arq small{display:block;font-size:12px;color:var(--mudo)}
+.arq:hover b{text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
+.fmt{flex-shrink:0;width:38px;height:46px;border:1px solid var(--linha);display:grid;place-items:end center;padding-bottom:6px;font:400 9px var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--mudo);background:linear-gradient(225deg,var(--papel) 8px,transparent 8px),var(--branco)}
+.acoes a{font-size:12px;letter-spacing:.04em;color:var(--mudo);margin-left:18px}
+.acoes a:hover{color:var(--tinta)}
+.visor{position:fixed;inset:0;z-index:50;background:var(--papel);display:flex;flex-direction:column}
+.visor-topo{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;padding:24px 32px;border-bottom:1px solid var(--linha)}
+.visor-tit{font:300 28px/1.15 var(--serif);margin-top:8px}
+.visor-acoes{display:flex;gap:28px}
+.visor-corpo{flex:1;overflow:auto;background:var(--branco)}
+.visor-corpo iframe{width:100%;height:100%;border:0;display:block}
+.folha{max-width:680px;margin:48px auto;padding:64px 72px;background:#fff;color:#1a1a1a;font:400 15px/1.8 Georgia,serif;box-shadow:0 0 0 1px var(--linha)}
+.folha h1,.folha h2{font-family:var(--serif)}
+@media(max-width:640px){.visor-topo{padding:16px 20px;flex-direction:column;align-items:flex-start}.folha{margin:0;padding:32px 24px}}
+/* templo */
+.templo{background:var(--papel)}
+.templo-foto{height:clamp(280px,56vw,620px);background:
+  linear-gradient(180deg,transparent 60%,color-mix(in srgb,var(--rubro-esc) 18%,transparent)),
+  repeating-linear-gradient(135deg,var(--linha) 0 1px,transparent 1px 14px),var(--branco);
+  display:grid;place-items:center;border-top:1px solid var(--linha);border-bottom:1px solid var(--linha);background-size:cover;background-position:center}
+.templo-foto img{width:100%;height:100%;object-fit:cover;display:block}
+.templo-info{display:grid;grid-template-columns:1fr 1.4fr;gap:64px;padding-top:88px;padding-bottom:120px}
+.templo-dados{display:grid;grid-template-columns:1fr 1fr;gap:32px 40px;align-content:start;padding-top:6px}
+.templo-dados p{font-size:16px;margin-top:10px}
+@media(max-width:760px){.templo-info{grid-template-columns:1fr;gap:32px;padding-top:56px;padding-bottom:80px}.templo-dados{grid-template-columns:1fr;gap:24px}}
+/* modo de captura de uma seção (?so=templo) usado para gerar o PDF de aprovação */
+body.modo-so main > section{min-height:100vh;display:flex;flex-direction:column;justify-content:center}
+body.modo-so main > section.abertura{flex-direction:row;align-items:center}
+body.modo-so main > section.templo{justify-content:flex-start}
+body.modo-so .templo-foto{height:48vh}
+body.modo-so .templo-info{padding-top:56px;padding-bottom:56px}
+body.modo-so .rolar{display:none}
+body.modo-so main > section#contato{min-height:calc(100vh - 96px)}
+/* versão de teste: telas já desenhadas no arquivo, para abrir mesmo sem scripts */
+.estatica{display:none}
+.estatica:target{display:block}
+#app:has(.estatica:target) > .publico{display:none}
+/* ajustes para celular no portal */
+@media(max-width:640px){
+  .filtros{gap:16px}
+  .filtros .campo,.filtros .busca{flex:1 1 100%;min-width:0}
+  .filtros .botao{margin-left:0;width:100%}
+  .arquivos th:nth-child(2),.arquivos td:nth-child(2),.arquivos th:nth-child(3),.arquivos td:nth-child(3){display:none}
+  .acoes{white-space:nowrap}.acoes a{margin-left:12px}
+  .ev{grid-template-columns:52px 1fr;gap:14px}.ev > a{grid-column:2}
+  .form{grid-template-columns:1fr !important}
+  .form [style*="span 2"]{grid-column:auto !important}
+}
+
+/* aviso da versão de teste */
+.aviso-teste{position:fixed;left:16px;bottom:16px;z-index:60;display:flex;align-items:center;gap:10px;
+  background:var(--tinta);color:var(--papel);font:400 11px/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;
+  padding:9px 8px 9px 14px;box-shadow:0 2px 12px rgba(0,0,0,.18)}
+.aviso-teste button{background:none;border:0;color:inherit;font-size:16px;line-height:1;cursor:pointer;padding:0 4px;opacity:.7}
+body:has(.menu-toggle:checked) .aviso-teste{display:none}
+</style>
+</head>
+<body>
+<div class="aviso-teste" id="aviso-teste" role="note">
+  <span>Versão de teste · dados fictícios</span>
+  <button onclick="this.parentNode.remove()" aria-label="Fechar aviso">×</button>
+</div>
+<div id="app"><div class="publico">
+  <input type="checkbox" id="menu-toggle" class="menu-toggle" aria-label="Abrir menu">
+  <header class="pub" id="topo"><div class="wrap">
+    <a class="marca" href="#inicio"><svg class="marca-logo" viewBox="0 0 200 216" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" role="img" aria-label="Esquadro e compasso">
+    <path d="M16 120 L100 204 L184 120 L175 111 L100 186 L25 111 Z"></path>
+    <g stroke-width=".9"><line x1="33.5" y1="119.5" x2="29.5" y2="123.4"></line><line x1="39.1" y1="125.1" x2="36.7" y2="127.5"></line><line x1="44.8" y1="130.8" x2="40.8" y2="134.8"></line><line x1="50.5" y1="136.5" x2="48.1" y2="138.9"></line><line x1="56.1" y1="142.1" x2="52.2" y2="146.1"></line><line x1="61.8" y1="147.8" x2="59.4" y2="150.2"></line><line x1="67.4" y1="153.4" x2="63.5" y2="157.4"></line><line x1="73.1" y1="159.1" x2="70.7" y2="161.5"></line><line x1="78.7" y1="164.7" x2="74.8" y2="168.7"></line><line x1="84.4" y1="170.4" x2="82.0" y2="172.8"></line><line x1="90.1" y1="176.1" x2="86.1" y2="180.0"></line><line x1="166.5" y1="119.5" x2="170.5" y2="123.4"></line><line x1="160.9" y1="125.1" x2="163.3" y2="127.5"></line><line x1="155.2" y1="130.8" x2="159.2" y2="134.8"></line><line x1="149.5" y1="136.5" x2="151.9" y2="138.9"></line><line x1="143.9" y1="142.1" x2="147.8" y2="146.1"></line><line x1="138.2" y1="147.8" x2="140.6" y2="150.2"></line><line x1="132.6" y1="153.4" x2="136.5" y2="157.4"></line><line x1="126.9" y1="159.1" x2="129.3" y2="161.5"></line><line x1="121.3" y1="164.7" x2="125.2" y2="168.7"></line><line x1="115.6" y1="170.4" x2="118.0" y2="172.8"></line><line x1="109.9" y1="176.1" x2="113.9" y2="180.0"></line></g>
+    <g fill="var(--fundo-simbolo, transparent)">
+      <path d="M93 30 L35 178 L45 166 L99.5 36 Z"></path>
+      <path d="M107 30 L165 178 L155 166 L100.5 36 Z"></path>
+      <circle cx="100" cy="22" r="10"></circle>
+    </g>
+    <circle cx="100" cy="22" r="5.2"></circle>
+    <text x="100" y="132" text-anchor="middle" font-family="Cormorant Garamond, Georgia, serif" font-size="50" font-weight="500" fill="var(--ouro)" stroke="none">G</text>
+  </svg><span>Acácia da Serra</span></a>
+    <label for="menu-toggle" class="botao-menu"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg><span>Menu</span></label>
+    <nav class="pub"><a href="#loja" data-sec="loja">A Loja</a><a href="#templo" data-sec="templo">O Templo</a><a href="#social" data-sec="social">Ações sociais</a><a href="#contato" data-sec="contato">Contato</a>
+      <a href="#login" class="acesso">Acesso</a></nav>
+  </div></header>
+  <label for="menu-toggle" class="veu" aria-hidden="true"></label>
+  <div class="gaveta" role="dialog" aria-label="Menu do site">
+    <div class="gaveta-topo"><svg class="gaveta-logo" viewBox="0 0 200 216" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" role="img" aria-label="Esquadro e compasso">
+    <path d="M16 120 L100 204 L184 120 L175 111 L100 186 L25 111 Z"></path>
+    <g stroke-width=".9"><line x1="33.5" y1="119.5" x2="29.5" y2="123.4"></line><line x1="39.1" y1="125.1" x2="36.7" y2="127.5"></line><line x1="44.8" y1="130.8" x2="40.8" y2="134.8"></line><line x1="50.5" y1="136.5" x2="48.1" y2="138.9"></line><line x1="56.1" y1="142.1" x2="52.2" y2="146.1"></line><line x1="61.8" y1="147.8" x2="59.4" y2="150.2"></line><line x1="67.4" y1="153.4" x2="63.5" y2="157.4"></line><line x1="73.1" y1="159.1" x2="70.7" y2="161.5"></line><line x1="78.7" y1="164.7" x2="74.8" y2="168.7"></line><line x1="84.4" y1="170.4" x2="82.0" y2="172.8"></line><line x1="90.1" y1="176.1" x2="86.1" y2="180.0"></line><line x1="166.5" y1="119.5" x2="170.5" y2="123.4"></line><line x1="160.9" y1="125.1" x2="163.3" y2="127.5"></line><line x1="155.2" y1="130.8" x2="159.2" y2="134.8"></line><line x1="149.5" y1="136.5" x2="151.9" y2="138.9"></line><line x1="143.9" y1="142.1" x2="147.8" y2="146.1"></line><line x1="138.2" y1="147.8" x2="140.6" y2="150.2"></line><line x1="132.6" y1="153.4" x2="136.5" y2="157.4"></line><line x1="126.9" y1="159.1" x2="129.3" y2="161.5"></line><line x1="121.3" y1="164.7" x2="125.2" y2="168.7"></line><line x1="115.6" y1="170.4" x2="118.0" y2="172.8"></line><line x1="109.9" y1="176.1" x2="113.9" y2="180.0"></line></g>
+    <g fill="var(--fundo-simbolo, transparent)">
+      <path d="M93 30 L35 178 L45 166 L99.5 36 Z"></path>
+      <path d="M107 30 L165 178 L155 166 L100.5 36 Z"></path>
+      <circle cx="100" cy="22" r="10"></circle>
+    </g>
+    <circle cx="100" cy="22" r="5.2"></circle>
+    <text x="100" y="132" text-anchor="middle" font-family="Cormorant Garamond, Georgia, serif" font-size="50" font-weight="500" fill="var(--ouro)" stroke="none">G</text>
+  </svg><div><b>Acácia da Serra</b><small>Loja nº 321 · Sobradinho, RS</small></div>
+      <label for="menu-toggle" class="gaveta-fechar" aria-label="Fechar menu"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></label></div>
+    <nav class="gaveta-nav"><span class="grupo">Navegação</span>
+      <a href="#inicio" data-sec="inicio" onclick="menuPub(false)" class="ativo"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"></path></svg><span>Início</span></a><a href="#loja" data-sec="loja" onclick="menuPub(false)"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18M5 10v11M10 10v11M14 10v11M19 10v11M2.5 10 12 4l9.5 6z"></path></svg><span>A Loja</span></a><a href="#templo" data-sec="templo" onclick="menuPub(false)"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"></path><circle cx="12" cy="10" r="2.5"></circle></svg><span>O Templo</span></a><a href="#maconaria" data-sec="maconaria" onclick="menuPub(false)"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="4.5" r="1.5"></circle><path d="M11.3 6 6 19M12.7 6 18 19M4 13l8 7 8-7"></path></svg><span>Maçonaria</span></a><a href="#social" data-sec="social" onclick="menuPub(false)"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"></path></svg><span>Ações sociais</span></a><a href="#contato" data-sec="contato" onclick="menuPub(false)"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="1"></rect><path d="m3.5 6 8.5 7 8.5-7"></path></svg><span>Contato</span></a></nav>
+    <div class="gaveta-pe"><a class="botao" href="#login"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="15" r="4"></circle><path d="m11 12 9-9M16.5 5.5l2 2M14.5 7.5l2 2"></path></svg><span>Acesso dos irmãos</span></a></div>
+  </div>
+  <main>
+    <section class="abertura" id="inicio"><div class="wrap">
+      <div><span class="rotulo">Loja nº 321 &nbsp;·&nbsp; Sobradinho, RS</span>
+        <h1>Acácia<br>da Serra</h1>
+        <p>Uma loja maçônica dedicada ao aperfeiçoamento do homem e ao bem da comunidade.</p>
+        <a class="link" href="#loja">Conheça a Loja</a></div>
+      <svg class="emblema" viewBox="0 0 300 262" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" role="img" aria-label="Logo da Loja Acácia da Serra">
+    <polygon points="150,6 6,256 294,256" stroke-width="1.6"></polygon>
+    <polygon points="150,14 14,250 286,250" stroke-width=".6" opacity=".6"></polygon>
+    <polygon points="150,57.5 51.6,228 248.4,228" stroke-width="1"></polygon>
+    
+    <defs>
+      <path id="lado-esq-1" d="M37.7 236 L150 41.5"></path>
+      <path id="lado-dir-1" d="M150 41.5 L262.3 236"></path>
+    </defs>
+    <g class="logo-texto" fill="currentColor" stroke="none" font-family="Inter, system-ui, sans-serif" font-size="9.5" letter-spacing="2.4">
+      <text><textPath href="#lado-esq-1" startOffset="50%" text-anchor="middle">OR∴ DE SOBRADINHO</textPath></text>
+      <text><textPath href="#lado-dir-1" startOffset="50%" text-anchor="middle">G∴ O∴ R∴ G∴ S∴</textPath></text>
+      <text x="150" y="246" text-anchor="middle" font-size="8.6" letter-spacing="1.6">AUG∴ RESP∴ LOJ∴ ACÁCIA DA SERRA</text>
+    </g>
+    <g stroke="var(--ouro)" stroke-width=".9" opacity=".85"><line x1="176.0" y1="130.0" x2="189.0" y2="130.0"></line><line x1="174.0" y1="139.9" x2="180.5" y2="142.6"></line><line x1="168.4" y1="148.4" x2="177.6" y2="157.6"></line><line x1="159.9" y1="154.0" x2="162.6" y2="160.5"></line><line x1="150.0" y1="156.0" x2="150.0" y2="169.0"></line><line x1="140.1" y1="154.0" x2="137.4" y2="160.5"></line><line x1="131.6" y1="148.4" x2="122.4" y2="157.6"></line><line x1="126.0" y1="139.9" x2="119.5" y2="142.6"></line><line x1="124.0" y1="130.0" x2="111.0" y2="130.0"></line><line x1="126.0" y1="120.1" x2="119.5" y2="117.4"></line><line x1="131.6" y1="111.6" x2="122.4" y2="102.4"></line><line x1="140.1" y1="106.0" x2="137.4" y2="99.5"></line><line x1="150.0" y1="104.0" x2="150.0" y2="91.0"></line><line x1="159.9" y1="106.0" x2="162.6" y2="99.5"></line><line x1="168.4" y1="111.6" x2="177.6" y2="102.4"></line><line x1="174.0" y1="120.1" x2="180.5" y2="117.4"></line></g>
+    <g stroke-width="1.3">
+      <!-- compasso -->
+      <circle cx="150" cy="80" r="4.2"></circle>
+      <path d="M147.4 83.8 L111 191 L117.8 183.5 L150 93 Z M152.6 83.8 L189 191 L182.2 183.5 L150 93 Z" fill="var(--fundo-simbolo, transparent)"></path>
+      <!-- esquadro -->
+      <path d="M104 152 L150 198 L196 152 L190 146 L150 186 L110 146 Z" fill="var(--fundo-simbolo, transparent)"></path>
+    </g>
+    <g stroke="var(--ouro)" stroke-width="1.2" fill="var(--fundo-simbolo, transparent)"><polygon points="150.0,109.0 155.2,122.9 170.0,123.5 158.4,132.7 162.3,147.0 150.0,138.8 137.7,147.0 141.6,132.7 130.0,123.5 144.8,122.9"></polygon></g>
+    <text x="150" y="134.6" text-anchor="middle" font-family="Cormorant Garamond, Georgia, serif" font-size="12" font-weight="500" fill="var(--ouro)" stroke="none">G</text>
+    <g stroke-width="1"><path d="M150 220 Q118 224 94 194"></path><g fill="currentColor" stroke="none" opacity=".9"><ellipse cx="135.4" cy="220.0" rx="5.3" ry="1.9" transform="rotate(-124 135.4 220.0) translate(4.7 0)"></ellipse><ellipse cx="135.4" cy="220.0" rx="5.3" ry="1.9" transform="rotate(-220 135.4 220.0) translate(4.7 0)"></ellipse><ellipse cx="128.6" cy="218.6" rx="4.9" ry="1.9" transform="rotate(-117 128.6 218.6) translate(4.4 0)"></ellipse><ellipse cx="128.6" cy="218.6" rx="4.9" ry="1.9" transform="rotate(-213 128.6 218.6) translate(4.4 0)"></ellipse><ellipse cx="122.0" cy="216.4" rx="4.5" ry="1.9" transform="rotate(-109 122.0 216.4) translate(4.1 0)"></ellipse><ellipse cx="122.0" cy="216.4" rx="4.5" ry="1.9" transform="rotate(-205 122.0 216.4) translate(4.1 0)"></ellipse><ellipse cx="115.6" cy="213.2" rx="4.2" ry="1.9" transform="rotate(-102 115.6 213.2) translate(3.8 0)"></ellipse><ellipse cx="115.6" cy="213.2" rx="4.2" ry="1.9" transform="rotate(-198 115.6 213.2) translate(3.8 0)"></ellipse><ellipse cx="109.4" cy="209.1" rx="3.8" ry="1.9" transform="rotate(-95 109.4 209.1) translate(3.5 0)"></ellipse><ellipse cx="109.4" cy="209.1" rx="3.8" ry="1.9" transform="rotate(-191 109.4 209.1) translate(3.5 0)"></ellipse><ellipse cx="103.4" cy="204.2" rx="3.5" ry="1.9" transform="rotate(-89 103.4 204.2) translate(3.1 0)"></ellipse><ellipse cx="103.4" cy="204.2" rx="3.5" ry="1.9" transform="rotate(-185 103.4 204.2) translate(3.1 0)"></ellipse><ellipse cx="97.6" cy="198.3" rx="3.1" ry="1.9" transform="rotate(-84 97.6 198.3) translate(2.8 0)"></ellipse><ellipse cx="97.6" cy="198.3" rx="3.1" ry="1.9" transform="rotate(-180 97.6 198.3) translate(2.8 0)"></ellipse></g><path d="M150 220 Q182 224 206 194"></path><g fill="currentColor" stroke="none" opacity=".9"><ellipse cx="164.6" cy="220.0" rx="5.3" ry="1.9" transform="rotate(-56 164.6 220.0) translate(4.7 0)"></ellipse><ellipse cx="164.6" cy="220.0" rx="5.3" ry="1.9" transform="rotate(40 164.6 220.0) translate(4.7 0)"></ellipse><ellipse cx="171.4" cy="218.6" rx="4.9" ry="1.9" transform="rotate(-63 171.4 218.6) translate(4.4 0)"></ellipse><ellipse cx="171.4" cy="218.6" rx="4.9" ry="1.9" transform="rotate(33 171.4 218.6) translate(4.4 0)"></ellipse><ellipse cx="178.0" cy="216.4" rx="4.5" ry="1.9" transform="rotate(-71 178.0 216.4) translate(4.1 0)"></ellipse><ellipse cx="178.0" cy="216.4" rx="4.5" ry="1.9" transform="rotate(25 178.0 216.4) translate(4.1 0)"></ellipse><ellipse cx="184.4" cy="213.2" rx="4.2" ry="1.9" transform="rotate(-78 184.4 213.2) translate(3.8 0)"></ellipse><ellipse cx="184.4" cy="213.2" rx="4.2" ry="1.9" transform="rotate(18 184.4 213.2) translate(3.8 0)"></ellipse><ellipse cx="190.6" cy="209.1" rx="3.8" ry="1.9" transform="rotate(-85 190.6 209.1) translate(3.5 0)"></ellipse><ellipse cx="190.6" cy="209.1" rx="3.8" ry="1.9" transform="rotate(11 190.6 209.1) translate(3.5 0)"></ellipse><ellipse cx="196.6" cy="204.2" rx="3.5" ry="1.9" transform="rotate(-91 196.6 204.2) translate(3.1 0)"></ellipse><ellipse cx="196.6" cy="204.2" rx="3.5" ry="1.9" transform="rotate(5 196.6 204.2) translate(3.1 0)"></ellipse><ellipse cx="202.4" cy="198.3" rx="3.1" ry="1.9" transform="rotate(-96 202.4 198.3) translate(2.8 0)"></ellipse><ellipse cx="202.4" cy="198.3" rx="3.1" ry="1.9" transform="rotate(-0 202.4 198.3) translate(2.8 0)"></ellipse></g></g>
+  </svg>
+    </div><span class="rolar" aria-hidden="true"></span></section>
+
+    <section class="secao" id="loja"><div class="wrap duas">
+      <div><span class="rotulo">A Loja</span><h2 class="titulo-pg">Nossa história</h2></div>
+      <div>
+        <div class="texto">
+          <p>A Augusta e Respeitável Loja Simbólica Acácia da Serra, nº 321, reúne seus obreiros no Oriente de Sobradinho. [Texto sobre a fundação e os fundadores.]</p>
+          <p class="mudo">Trabalhamos no Rito Escocês Antigo e Aceito, no Oriente de Sobradinho, região Centro-Serra do Rio Grande do Sul, sob a jurisdição do Grande Oriente do Rio Grande do Sul.</p>
+        </div>
+      </div>
+    </div></section>
+
+    <section class="templo" id="templo">
+      <div class="templo-foto" role="img" aria-label="Foto do templo">
+        <!-- Trocar pelo arquivo real: <img src="templo.jpg" alt="Fachada do templo da Acácia da Serra"> -->
+        <span class="rotulo">Foto do templo</span>
+      </div>
+      <div class="wrap templo-info">
+        <div><span class="rotulo">O Templo</span><h2 class="titulo-pg">Onde nos reunimos</h2></div>
+        <div class="templo-dados">
+          <div><span class="rotulo">Endereço</span><p>Rua Felisbino Monteiro, 49<br>Sobradinho — RS</p></div>
+          <div><span class="rotulo">Sessões</span><p>Segundas-feiras, às 20h</p></div>
+          <div><a class="link" href="https://www.google.com/maps/search/?api=1&amp;query=Rua+Felisbino+Monteiro+49+Sobradinho+RS" target="_blank" rel="noopener">Ver no mapa</a></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="faixa" id="maconaria"><div class="wrap">
+      <svg class="esquadro" viewBox="0 0 200 216" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" role="img" aria-label="Esquadro e compasso">
+    <path d="M16 120 L100 204 L184 120 L175 111 L100 186 L25 111 Z"></path>
+    <g stroke-width=".9"><line x1="33.5" y1="119.5" x2="29.5" y2="123.4"></line><line x1="39.1" y1="125.1" x2="36.7" y2="127.5"></line><line x1="44.8" y1="130.8" x2="40.8" y2="134.8"></line><line x1="50.5" y1="136.5" x2="48.1" y2="138.9"></line><line x1="56.1" y1="142.1" x2="52.2" y2="146.1"></line><line x1="61.8" y1="147.8" x2="59.4" y2="150.2"></line><line x1="67.4" y1="153.4" x2="63.5" y2="157.4"></line><line x1="73.1" y1="159.1" x2="70.7" y2="161.5"></line><line x1="78.7" y1="164.7" x2="74.8" y2="168.7"></line><line x1="84.4" y1="170.4" x2="82.0" y2="172.8"></line><line x1="90.1" y1="176.1" x2="86.1" y2="180.0"></line><line x1="166.5" y1="119.5" x2="170.5" y2="123.4"></line><line x1="160.9" y1="125.1" x2="163.3" y2="127.5"></line><line x1="155.2" y1="130.8" x2="159.2" y2="134.8"></line><line x1="149.5" y1="136.5" x2="151.9" y2="138.9"></line><line x1="143.9" y1="142.1" x2="147.8" y2="146.1"></line><line x1="138.2" y1="147.8" x2="140.6" y2="150.2"></line><line x1="132.6" y1="153.4" x2="136.5" y2="157.4"></line><line x1="126.9" y1="159.1" x2="129.3" y2="161.5"></line><line x1="121.3" y1="164.7" x2="125.2" y2="168.7"></line><line x1="115.6" y1="170.4" x2="118.0" y2="172.8"></line><line x1="109.9" y1="176.1" x2="113.9" y2="180.0"></line></g>
+    <g fill="var(--fundo-simbolo, transparent)">
+      <path d="M93 30 L35 178 L45 166 L99.5 36 Z"></path>
+      <path d="M107 30 L165 178 L155 166 L100.5 36 Z"></path>
+      <circle cx="100" cy="22" r="10"></circle>
+    </g>
+    <circle cx="100" cy="22" r="5.2"></circle>
+    <text x="100" y="132" text-anchor="middle" font-family="Cormorant Garamond, Georgia, serif" font-size="50" font-weight="500" fill="var(--ouro)" stroke="none">G</text>
+  </svg>
+      <span class="rotulo">Maçonaria</span>
+      <blockquote>Uma instituição fraternal, filosófica e filantrópica, que busca o aperfeiçoamento moral e intelectual do homem e a prática da beneficência.</blockquote>
+    </div></section>
+
+    <section class="secao" id="social"><div class="wrap duas">
+      <div><span class="rotulo">Ações sociais</span><h2 class="titulo-pg">Na comunidade</h2></div>
+      <div>
+        <ul class="lista">
+          <li><span class="rotulo">Dezembro</span><span class="t">Natal Solidário</span><span class="mudo">Cestas básicas</span></li>
+          <li><span class="rotulo">Mensal</span><span class="t">Lar de Idosos</span><span class="mudo">Doações</span></li>
+          <li><span class="rotulo">Inverno</span><span class="t">Campanha do Agasalho</span><span class="mudo">Roupas e cobertores</span></li></ul>
+        <div class="destaque"><span class="rotulo">Próximo encontro aberto</span>
+          <h3>Natal Solidário</h3>
+          <p class="mudo">13 de dezembro, às 9h. Arrecadação e entrega de cestas a famílias de Sobradinho.</p></div>
+      </div>
+    </div></section>
+
+    <section class="secao" id="contato"><div class="wrap duas">
+      <div><span class="rotulo">Contato</span><h2 class="titulo-pg">Fale conosco</h2></div>
+      <div>
+        <p class="mudo" style="margin-bottom:40px">Envie sua mensagem. A Secretaria responde em breve.</p>
+        <div class="form form-contato" style="grid-template-columns:1fr 1fr">
+          <input class="campo" placeholder="Nome"><input class="campo" placeholder="E-mail ou telefone">
+          <textarea class="campo" rows="3" placeholder="Mensagem" style="grid-column:1/-1"></textarea>
+          <div><button class="botao" onclick="alert('No site real, a mensagem vai para a Secretaria.')">Enviar</button></div></div>
+      </div>
+    </div></section>
+  </main>
+  <footer class="pub"><div class="wrap">
+    <span>A∴R∴L∴S∴ Acácia da Serra nº 321 &nbsp;·&nbsp; Rua Felisbino Monteiro, 49 — Sobradinho, RS</span>
+    <div class="redes"><a href="#login">Portal do obreiro</a></div>
+  </div></footer></div><div class="estatica" id="login"><div class="entrada">
+  <div class="entrada-marca"><svg class="logo-entrada" viewBox="0 0 300 262" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" role="img" aria-label="Logo da Loja Acácia da Serra">
+    <polygon points="150,6 6,256 294,256" stroke-width="1.6"></polygon>
+    <polygon points="150,14 14,250 286,250" stroke-width=".6" opacity=".6"></polygon>
+    <polygon points="150,57.5 51.6,228 248.4,228" stroke-width="1"></polygon>
+    
+    <defs>
+      <path id="lado-esq-1" d="M37.7 236 L150 41.5"></path>
+      <path id="lado-dir-1" d="M150 41.5 L262.3 236"></path>
+    </defs>
+    <g class="logo-texto" fill="currentColor" stroke="none" font-family="Inter, system-ui, sans-serif" font-size="9.5" letter-spacing="2.4">
+      <text><textPath href="#lado-esq-1" startOffset="50%" text-anchor="middle">OR∴ DE SOBRADINHO</textPath></text>
+      <text><textPath href="#lado-dir-1" startOffset="50%" text-anchor="middle">G∴ O∴ R∴ G∴ S∴</textPath></text>
+      <text x="150" y="246" text-anchor="middle" font-size="8.6" letter-spacing="1.6">AUG∴ RESP∴ LOJ∴ ACÁCIA DA SERRA</text>
+    </g>
+    <g stroke="var(--ouro)" stroke-width=".9" opacity=".85"><line x1="176.0" y1="130.0" x2="189.0" y2="130.0"></line><line x1="174.0" y1="139.9" x2="180.5" y2="142.6"></line><line x1="168.4" y1="148.4" x2="177.6" y2="157.6"></line><line x1="159.9" y1="154.0" x2="162.6" y2="160.5"></line><line x1="150.0" y1="156.0" x2="150.0" y2="169.0"></line><line x1="140.1" y1="154.0" x2="137.4" y2="160.5"></line><line x1="131.6" y1="148.4" x2="122.4" y2="157.6"></line><line x1="126.0" y1="139.9" x2="119.5" y2="142.6"></line><line x1="124.0" y1="130.0" x2="111.0" y2="130.0"></line><line x1="126.0" y1="120.1" x2="119.5" y2="117.4"></line><line x1="131.6" y1="111.6" x2="122.4" y2="102.4"></line><line x1="140.1" y1="106.0" x2="137.4" y2="99.5"></line><line x1="150.0" y1="104.0" x2="150.0" y2="91.0"></line><line x1="159.9" y1="106.0" x2="162.6" y2="99.5"></line><line x1="168.4" y1="111.6" x2="177.6" y2="102.4"></line><line x1="174.0" y1="120.1" x2="180.5" y2="117.4"></line></g>
+    <g stroke-width="1.3">
+      <!-- compasso -->
+      <circle cx="150" cy="80" r="4.2"></circle>
+      <path d="M147.4 83.8 L111 191 L117.8 183.5 L150 93 Z M152.6 83.8 L189 191 L182.2 183.5 L150 93 Z" fill="var(--fundo-simbolo, transparent)"></path>
+      <!-- esquadro -->
+      <path d="M104 152 L150 198 L196 152 L190 146 L150 186 L110 146 Z" fill="var(--fundo-simbolo, transparent)"></path>
+    </g>
+    <g stroke="var(--ouro)" stroke-width="1.2" fill="var(--fundo-simbolo, transparent)"><polygon points="150.0,109.0 155.2,122.9 170.0,123.5 158.4,132.7 162.3,147.0 150.0,138.8 137.7,147.0 141.6,132.7 130.0,123.5 144.8,122.9"></polygon></g>
+    <text x="150" y="134.6" text-anchor="middle" font-family="Cormorant Garamond, Georgia, serif" font-size="12" font-weight="500" fill="var(--ouro)" stroke="none">G</text>
+    <g stroke-width="1"><path d="M150 220 Q118 224 94 194"></path><g fill="currentColor" stroke="none" opacity=".9"><ellipse cx="135.4" cy="220.0" rx="5.3" ry="1.9" transform="rotate(-124 135.4 220.0) translate(4.7 0)"></ellipse><ellipse cx="135.4" cy="220.0" rx="5.3" ry="1.9" transform="rotate(-220 135.4 220.0) translate(4.7 0)"></ellipse><ellipse cx="128.6" cy="218.6" rx="4.9" ry="1.9" transform="rotate(-117 128.6 218.6) translate(4.4 0)"></ellipse><ellipse cx="128.6" cy="218.6" rx="4.9" ry="1.9" transform="rotate(-213 128.6 218.6) translate(4.4 0)"></ellipse><ellipse cx="122.0" cy="216.4" rx="4.5" ry="1.9" transform="rotate(-109 122.0 216.4) translate(4.1 0)"></ellipse><ellipse cx="122.0" cy="216.4" rx="4.5" ry="1.9" transform="rotate(-205 122.0 216.4) translate(4.1 0)"></ellipse><ellipse cx="115.6" cy="213.2" rx="4.2" ry="1.9" transform="rotate(-102 115.6 213.2) translate(3.8 0)"></ellipse><ellipse cx="115.6" cy="213.2" rx="4.2" ry="1.9" transform="rotate(-198 115.6 213.2) translate(3.8 0)"></ellipse><ellipse cx="109.4" cy="209.1" rx="3.8" ry="1.9" transform="rotate(-95 109.4 209.1) translate(3.5 0)"></ellipse><ellipse cx="109.4" cy="209.1" rx="3.8" ry="1.9" transform="rotate(-191 109.4 209.1) translate(3.5 0)"></ellipse><ellipse cx="103.4" cy="204.2" rx="3.5" ry="1.9" transform="rotate(-89 103.4 204.2) translate(3.1 0)"></ellipse><ellipse cx="103.4" cy="204.2" rx="3.5" ry="1.9" transform="rotate(-185 103.4 204.2) translate(3.1 0)"></ellipse><ellipse cx="97.6" cy="198.3" rx="3.1" ry="1.9" transform="rotate(-84 97.6 198.3) translate(2.8 0)"></ellipse><ellipse cx="97.6" cy="198.3" rx="3.1" ry="1.9" transform="rotate(-180 97.6 198.3) translate(2.8 0)"></ellipse></g><path d="M150 220 Q182 224 206 194"></path><g fill="currentColor" stroke="none" opacity=".9"><ellipse cx="164.6" cy="220.0" rx="5.3" ry="1.9" transform="rotate(-56 164.6 220.0) translate(4.7 0)"></ellipse><ellipse cx="164.6" cy="220.0" rx="5.3" ry="1.9" transform="rotate(40 164.6 220.0) translate(4.7 0)"></ellipse><ellipse cx="171.4" cy="218.6" rx="4.9" ry="1.9" transform="rotate(-63 171.4 218.6) translate(4.4 0)"></ellipse><ellipse cx="171.4" cy="218.6" rx="4.9" ry="1.9" transform="rotate(33 171.4 218.6) translate(4.4 0)"></ellipse><ellipse cx="178.0" cy="216.4" rx="4.5" ry="1.9" transform="rotate(-71 178.0 216.4) translate(4.1 0)"></ellipse><ellipse cx="178.0" cy="216.4" rx="4.5" ry="1.9" transform="rotate(25 178.0 216.4) translate(4.1 0)"></ellipse><ellipse cx="184.4" cy="213.2" rx="4.2" ry="1.9" transform="rotate(-78 184.4 213.2) translate(3.8 0)"></ellipse><ellipse cx="184.4" cy="213.2" rx="4.2" ry="1.9" transform="rotate(18 184.4 213.2) translate(3.8 0)"></ellipse><ellipse cx="190.6" cy="209.1" rx="3.8" ry="1.9" transform="rotate(-85 190.6 209.1) translate(3.5 0)"></ellipse><ellipse cx="190.6" cy="209.1" rx="3.8" ry="1.9" transform="rotate(11 190.6 209.1) translate(3.5 0)"></ellipse><ellipse cx="196.6" cy="204.2" rx="3.5" ry="1.9" transform="rotate(-91 196.6 204.2) translate(3.1 0)"></ellipse><ellipse cx="196.6" cy="204.2" rx="3.5" ry="1.9" transform="rotate(5 196.6 204.2) translate(3.1 0)"></ellipse><ellipse cx="202.4" cy="198.3" rx="3.1" ry="1.9" transform="rotate(-96 202.4 198.3) translate(2.8 0)"></ellipse><ellipse cx="202.4" cy="198.3" rx="3.1" ry="1.9" transform="rotate(-0 202.4 198.3) translate(2.8 0)"></ellipse></g></g>
+  </svg><p>A∴R∴L∴S∴ Acácia da Serra nº 321<br>Oriente de Sobradinho, RS</p></div>
+  <div class="entrada-form"><a class="voltar" href="#inicio">← Voltar ao site</a>
+    <div class="caixa"><span class="rotulo">Portal do obreiro</span><h2>Entrar</h2>
+      <div class="form">
+        <input class="campo" type="email" placeholder="E-mail" autocomplete="username">
+        <input class="campo" type="password" placeholder="Senha" autocomplete="current-password">
+        <a class="botao" href="#painel">Entrar</a>
+      </div>
+      <p class="nota">Acesso por convite da Secretaria. Esqueceu a senha? Fale com o Secretário.</p>
+    </div></div></div></div><div class="estatica" id="painel"><div class="portal">
+  <input type="checkbox" id="menu-pt-painel" class="menu-toggle" aria-label="Abrir menu">
+  <header class="barra-pt"><label for="menu-pt-painel" class="botao-menu"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg><span>Menu</span></label>
+    <span class="barra-tit">Painel</span><span class="avatar" title="Paulo S. · Tesoureiro">PS</span></header>
+  <label for="menu-pt-painel" class="veu" aria-hidden="true"></label>
+  <aside aria-label="Menu do portal">
+    <div class="gaveta-topo"><span class="avatar">PS</span><div><b>Paulo S.</b><small>Tesoureiro · Loja nº 321</small></div>
+      <label for="menu-pt-painel" class="gaveta-fechar" aria-label="Fechar menu"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></label></div>
+    <a class="marca" href="#inicio"><svg class="marca-logo" viewBox="0 0 200 216" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" role="img" aria-label="Esquadro e compasso">
+    <path d="M16 120 L100 204 L184 120 L175 111 L100 186 L25 111 Z"></path>
+    <g stroke-width=".9"><line x1="33.5" y1="119.5" x2="29.5" y2="123.4"></line><line x1="39.1" y1="125.1" x2="36.7" y2="127.5"></line><line x1="44.8" y1="130.8" x2="40.8" y2="134.8"></line><line x1="50.5" y1="136.5" x2="48.1" y2="138.9"></line><line x1="56.1" y1="142.1" x2="52.2" y2="146.1"></line><line x1="61.8" y1="147.8" x2="59.4" y2="150.2"></line><line x1="67.4" y1="153.4" x2="63.5" y2="157.4"></line><line x1="73.1" y1="159.1" x2="70.7" y2="161.5"></line><line x1="78.7" y1="164.7" x2="74.8" y2="168.7"></line><line x1="84.4" y1="170.4" x2="82.0" y2="172.8"></line><line x1="90.1" y1="176.1" x2="86.1" y2="180.0"></line><line x1="166.5" y1="119.5" x2="170.5" y2="123.4"></line><line x1="160.9" y1="125.1" x2="163.3" y2="127.5"></line><line x1="155.2" y1="130.8" x2="159.2" y2="134.8"></line><line x1="149.5" y1="136.5" x2="151.9" y2="138.9"></line><line x1="143.9" y1="142.1" x2="147.8" y2="146.1"></line><line x1="138.2" y1="147.8" x2="140.6" y2="150.2"></line><line x1="132.6" y1="153.4" x2="136.5" y2="157.4"></line><line x1="126.9" y1="159.1" x2="129.3" y2="161.5"></line><line x1="121.3" y1="164.7" x2="125.2" y2="168.7"></line><line x1="115.6" y1="170.4" x2="118.0" y2="172.8"></line><line x1="109.9" y1="176.1" x2="113.9" y2="180.0"></line></g>
+    <g fill="var(--fundo-simbolo, transparent)">
+      <path d="M93 30 L35 178 L45 166 L99.5 36 Z"></path>
+      <path d="M107 30 L165 178 L155 166 L100.5 36 Z"></path>
+      <circle cx="100" cy="22" r="10"></circle>
+    </g>
+    <circle cx="100" cy="22" r="5.2"></circle>
+    <text x="100" y="132" text-anchor="middle" font-family="Cormorant Garamond, Georgia, serif" font-size="50" font-weight="500" fill="var(--ouro)" stroke="none">G</text>
+  </svg><span>Acácia da Serra</span></a><span class="rotulo">Portal do obreiro</span>
+    <nav class="gaveta-nav"><span class="grupo">Geral</span><a href="#painel" class="ativo"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7"></rect><rect x="13" y="4" width="7" height="7"></rect><rect x="4" y="13" width="7" height="7"></rect><rect x="13" y="13" width="7" height="7"></rect></svg><span>Painel</span></a><a href="#agenda" class=""><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="1"></rect><path d="M3.5 10h17M8 3v4M16 3v4"></path></svg><span>Agenda</span></a><a href="#servicos" class=""><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="1"></rect><path d="M9 7V5h6v2M3 13h18"></path></svg><span>Guia de serviços</span></a><span class="grupo">Tesouraria</span><a href="#caixa" class=""><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 7.5h15a2.5 2.5 0 0 1 2.5 2.5v8a2 2 0 0 1-2 2h-14a1.5 1.5 0 0 1-1.5-1.5zM3.5 7.5 16 4v3.5"></path><circle cx="16.5" cy="14" r="1.2"></circle></svg><span>Caixa</span></a><a href="#contas" class=""><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16M7 16v-5M12 16V7M17 16V9"></path></svg><span>Prestação de contas</span></a><span class="grupo">Secretaria</span><a href="#estudos" class=""><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg><span>Trabalhos e atas</span></a><a href="#cadastros" class=""><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"></circle><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M16 4.6a3.5 3.5 0 0 1 0 6.8M21 20c0-2.6-1.6-4.8-4-5.6"></path></svg><span>Cadastros</span></a><span class="grupo">Administração</span><a href="#admin" class=""><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"></path><circle cx="15" cy="6" r="2"></circle><circle cx="9" cy="12" r="2"></circle><circle cx="17" cy="18" r="2"></circle></svg><span>Usuários e dados</span></a></nav>
+    <div class="gaveta-pe"><a class="sec" href="#inicio"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6 4 12l6 6M4 12h16"></path></svg><span>Voltar ao site</span></a>
+      <a class="sec sair" href="#inicio"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h5v16h-5M10 8l-4 4 4 4M6 12h10"></path></svg><span>Sair</span></a></div>
+  </aside>
+  <main class="pt"><div class="cab"><h2>Painel</h2><div class="quem">Paulo S.<br>Tesoureiro</div></div><p class="aviso">Sessão magna e eleição na segunda, 21 de dezembro. Confirme sua presença na agenda.</p>
+  <div class="numeros"><div><span class="rotulo">Saldo em caixa</span><div class="v"><span class="moeda">R$</span>12.480,35</div></div><div><span class="rotulo">Beneficência</span><div class="v"><span class="moeda">R$</span>2.318,50</div></div><div><span class="rotulo">Irmãos ativos</span><div class="v">24</div></div><div><span class="rotulo">Mensalidades em dia</span><div class="v">18<span class="unid">/ 24</span></div></div></div>
+  <div class="duas-pt">
+    <div class="bloco"><span class="rotulo">Próximos compromissos</span><div class="ev"><div class="d">07<small>Dez</small></div>
+  <div><div class="t">Sessão ordinária</div><div class="s">Segunda, 20h · Templo</div></div><a href="#">Confirmar</a></div><div class="ev"><div class="d">13<small>Dez</small></div>
+  <div><div class="t">Natal Solidário</div><div class="s">Domingo, 9h · Entrega de cestas</div></div><a href="#">Confirmar</a></div><div class="ev"><div class="d">14<small>Dez</small></div>
+  <div><div class="t">Sessão de instrução</div><div class="s">Segunda, 20h · Templo</div></div><a href="#">Confirmar</a></div><div class="ev"><div class="d">21<small>Dez</small></div>
+  <div><div class="t">Sessão magna e eleição</div><div class="s">Segunda, 20h · Templo</div></div><a href="#">Confirmar</a></div></div>
+    <div class="bloco"><span class="rotulo">Aniversários em dezembro</span>
+      <ul class="lista"><li style="grid-template-columns:40px 1fr;padding:14px 0"><span class="mudo">05</span><span>Carlos M.</span></li><li style="grid-template-columns:40px 1fr;padding:14px 0"><span class="mudo">11</span><span>Ana, cunhada</span></li><li style="grid-template-columns:40px 1fr;padding:14px 0"><span class="mudo">19</span><span>Lucas, sobrinho</span></li></ul></div>
+  </div></main></div></div><div class="estatica" id="agenda"><div class="portal">
+  <input type="checkbox" id="menu-pt-agenda" class="menu-toggle" aria-label="Abrir menu">
+  <header class="barra-pt"><label for="menu-pt-agenda" class="botao-menu"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg><span>Menu</span></label>
+    <span class="barra-tit">Agenda</span><span class="avatar" title="Paulo S. · Tesoureiro">PS</span></header>
+  <label for="menu-pt-agenda" class="veu" aria-hidden="true"></label>
+  <aside aria-label="Menu do portal">
+    <div class="gaveta-topo"><span class="avatar">PS</span><div><b>Paulo S.</b><small>Tesoureiro · Loja nº 321</small></div>
+      <label for="menu-pt-agenda" class="gaveta-fechar" aria-label="Fechar menu"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></label></div>
+    <a class="marca" href="#inicio"><svg class="marca-logo" viewBox="0 0 200 216" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" role="img" aria-label="Esquadro e compasso">
+    <path d="M16 120 L100 204 L184 120 L175 111 L100 186 L25 111 Z"></path>
+    <g stroke-width=".9"><line x1="33.5" y1="119.5" x2="29.5" y2="123.4"></line><line x1="39.1" y1="125.1" x2="36.7" y2="127.5"></line><line x1="44.8" y1="130.8" x2="40.8" y2="134.8"></line><line x1="50.5" y1="136.5" x2="48.1" y2="138.9"></line><line x1="56.1" y1="142.1" x2="52.2" y2="146.1"></line><line x1="61.8" y1="147.8" x2="59.4" y2="150.2"></line><line x1="67.4" y1="153.4" x2="63.5" y2="157.4"></line><line x1="73.1" y1="159.1" x2="70.7" y2="161.5"></line><line x1="78.7" y1="164.7" x2="74.8" y2="168.7"></line><line x1="84.4" y1="170.4" x2="82.0" y2="172.8"></line><line x1="90.1" y1="176.1" x2="86.1" y2="180.0"></line><line x1="166.5" y1="119.5" x2="170.5" y2="123.4"></line><line x1="160.9" y1="125.1" x2="163.3" y2="127.5"></line><line x1="155.2" y1="130.8" x2="159.2" y2="134.8"></line><line x1="149.5" y1="136.5" x2="151.9" y2="138.9"></line><line x1="143.9" y1="142.1" x2="147.8" y2="146.1"></line><line x1="138.2" y1="147.8" x2="140.6" y2="150.2"></line><line x1="132.6" y1="153.4" x2="136.5" y2="157.4"></line><line x1="126.9" y1="159.1" x2="129.3" y2="161.5"></line><line x1="121.3" y1="164.7" x2="125.2" y2="168.7"></line><line x1="115.6" y1="170.4" x2="118.0" y2="172.8"></line><line x1="109.9" y1="176.1" x2="113.9" y2="180.0"></line></g>
+    <g fill="var(--fundo-simbolo, transparent)">
+      <path d="M93 30 L35 178 L45 166 L99.5 36 Z"></path>
+      <path d="M107 30 L165 178 L155 166 L100.5 36 Z"></path>
+      <circle cx="100" cy="22" r="10"></circle>
+    </g>
+    <circle cx="100" cy="22" r="5.2"></circle>
+    <text x="100" y="132" text-anchor="middle" font-family="Cormorant Garamond, Georgia, serif" font-size="50" font-weight="500" fill="var(--ouro)" stroke="none">G</text>
+  </svg><span>Acácia da Serra</span></a><span class="rotulo">Portal do obreiro</span>
+    <nav class="gaveta-nav"><span class="grupo">Geral</span><a href="#painel" class=""><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7"></rect><rect x="13" y="4" width="7" height="7"></rect><rect x="4" y="13" width="7" height="7"></rect><rect x="13" y="13" width="7" height="7"></rect></svg><span>Painel</span></a><a href="#agenda" class="ativo"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="1"></rect><path d="M3.5 10h17M8 3v4M16 3v4"></path></svg><span>Agenda</span></a><a href="#servicos" class=""><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="1"></rect><path d="M9 7V5h6v2M3 13h18"></path></svg><span>Guia de serviços</span></a><span class="grupo">Tesouraria</span><a href="#caixa" class=""><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 7.5h15a2.5 2.5 0 0 1 2.5 2.5v8a2 2 0 0 1-2 2h-14a1.5 1.5 0 0 1-1.5-1.5zM3.5 7.5 16 4v3.5"></path><circle cx="16.5" cy="14" r="1.2"></circle></svg><span>Caixa</span></a><a href="#contas" class=""><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16M7 16v-5M12 16V7M17 16V9"></path></svg><span>Prestação de contas</span></a><span class="grupo">Secretaria</span><a href="#estudos" class=""><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg><span>Trabalhos e atas</span></a><a href="#cadastros" class=""><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"></circle><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M16 4.6a3.5 3.5 0 0 1 0 6.8M21 20c0-2.6-1.6-4.8-4-5.6"></path></svg><span>Cadastros</span></a><span class="grupo">Administração</span><a href="#admin" class=""><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"></path><circle cx="15" cy="6" r="2"></circle><circle cx="9" cy="12" r="2"></circle><circle cx="17" cy="18" r="2"></circle></svg><span>Usuários e dados</span></a></nav>
+    <div class="gaveta-pe"><a class="sec" href="#inicio"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6 4 12l6 6M4 12h16"></path></svg><span>Voltar ao site</span></a>
+      <a class="sec sair" href="#inicio"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h5v16h-5M10 8l-4 4 4 4M6 12h10"></path></svg><span>Sair</span></a></div>
+  </aside>
+  <main class="pt"><div class="cab"><h2>Agenda</h2><div class="quem">Paulo S.<br>Tesoureiro</div></div><div class="filtros"><select class="campo"><option>Todos os tipos</option><option>Sessões</option><option>Famílias</option><option>Ações sociais</option></select>
+  <select class="campo"><option>Dezembro 2026</option><option>Janeiro 2027</option></select>
+  <button class="botao vazio">Novo evento</button></div>
+  <div class="bloco"><div class="ev"><div class="d">07<small>Dez</small></div>
+  <div><div class="t">Sessão ordinária</div><div class="s">Segunda, 20h · Templo</div></div><a href="#">Confirmar</a></div><div class="ev"><div class="d">13<small>Dez</small></div>
+  <div><div class="t">Natal Solidário</div><div class="s">Domingo, 9h · Entrega de cestas</div></div><a href="#">Confirmar</a></div><div class="ev"><div class="d">14<small>Dez</small></div>
+  <div><div class="t">Sessão de instrução</div><div class="s">Segunda, 20h · Templo</div></div><a href="#">Confirmar</a></div><div class="ev"><div class="d">21<small>Dez</small></div>
+  <div><div class="t">Sessão magna e eleição</div><div class="s">Segunda, 20h · Templo</div></div><a href="#">Confirmar</a></div><div class="ev"><div class="d">26<small>Dez</small></div>
+  <div><div class="t">Confraternização com as famílias</div><div class="s">Sábado, 20h30 · Salão de festas</div></div><a href="#">Confirmar</a></div></div>
+  <div class="bloco"><span class="rotulo">Cronograma da gestão</span><table>
+  <tbody><tr><td style="width:140px" class="mudo">Janeiro</td><td>Posse da nova administração</td></tr><tr><td style="width:140px" class="mudo">Março</td><td>Iniciação · Campanha da Páscoa</td></tr><tr><td style="width:140px" class="mudo">Junho</td><td>Campanha do Agasalho · Sessão branca</td></tr><tr><td style="width:140px" class="mudo">Agosto</td><td>Dia do Maçom · Sessão magna</td></tr><tr><td style="width:140px" class="mudo">Dezembro</td><td>Eleição · Natal Solidário</td></tr></tbody></table></div></main></div></div><div class="estatica" id="servicos"><div class="portal">
+  <input type="checkbox" id="menu-pt-servicos" class="menu-toggle" aria-label="Abrir menu">
+  <header class="barra-pt"><label for="menu-pt-servicos" class="botao-menu"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg><span>Menu</span></label>
+    <span class="barra-tit">Guia de serviços</span><span class="avatar" title="Paulo S. · Tesoureiro">PS</span></header>
+  <label for="menu-pt-servicos" class="veu" aria-hidden="true"></label>
+  <aside aria-label="Menu do portal">
+    <div class="gaveta-topo"><span class="avatar">PS</span><div><b>Paulo S.</b><small>Tesoureiro · Loja nº 321</small></div>
+      <label for="menu-pt-servicos" class="gaveta-fechar" aria-label="Fechar menu"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></label></div>
+    <a class="marca" href="#inicio"><svg class="marca-logo" viewBox="0 0 200 216" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" role="img" aria-label="Esquadro e compasso">
+    <path d="M16 120 L100 204 L184 120 L175 111 L100 186 L25 111 Z"></path>
+    <g stroke-width=".9"><line x1="33.5" y1="119.5" x2="29.5" y2="123.4"></line><line x1="39.1" y1="125.1" x2="36.7" y2="127.5"></line><line x1="44.8" y1="130.8" x2="40.8" y2="134.8"></line><line x1="50.5" y1="136.5" x2="48.1" y2="138.9"></line><line x1="56.1" y1="142.1" x2="52.2" y2="146.1"></line><line x1="61.8" y1="147.8" x2="59.4" y2="150.2"></line><line x1="67.4" y1="153.4" x2="63.5" y2="157.4"></line><line x1="73.1" y1="159.1" x2="70.7" y2="161.5"></line><line x1="78.7" y1="164.7" x2="74.8" y2="168.7"></line><line x1="84.4" y1="170.4" x2="82.0" y2="172.8"></line><line x1="90.1" y1="176.1" x2="86.1" y2="180.0"></line><line x1="166.5" y1="119.5" x2="170.5" y2="123.4"></line><line x1="160.9" y1="125.1" x2="163.3" y2="127.5"></line><line x1="155.2" y1="130.8" x2="159.2" y2="134.8"></line><line x1="149.5" y1="136.5" x2="151.9" y2="138.9"></line><line x1="143.9" y1="142.1" x2="147.8" y2="146.1"></line><line x1="138.2" y1="147.8" x2="140.6" y2="150.2"></line><line x1="132.6" y1="153.4" x2="136.5" y2="157.4"></line><line x1="126.9" y1="159.1" x2="129.3" y2="161.5"></line><line x1="121.3" y1="164.7" x2="125.2" y2="168.7"></line><line x1="115.6" y1="170.4" x2="118.0" y2="172.8"></line><line x1="109.9" y1="176.1" x2="113.9" y2="180.0"></line></g>
+    <g fill="var(--fundo-simbolo, transparent)">
+      <path d="M93 30 L35 178 L45 166 L99.5 36 Z"></path>
+      <path d="M107 30 L165 178 L155 166 L100.5 36 Z"></path>
+      <circle cx="100" cy="22" r="10"></circle>
+    </g>
+    <circle cx="100" cy="22" r="5.2"></circle>
+    <text x="100" y="132" text-anchor="middle" font-family="Cormorant Garamond, Georgia, serif" font-size="50" font-weight="500" fill="var(--ouro)" stroke="none">G</text>
+  </svg><span>Acácia da Serra</span></a><span class="rotulo">Portal do obreiro</span>
+    <nav class="gaveta-nav"><span class="grupo">Geral</span><a href="#painel" class=""><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7"></rect><rect x="13" y="4" width="7" height="7"></rect><rect x="4" y="13" width="7" height="7"></rect><rect x="13" y="13" width="7" height="7"></rect></svg><span>Painel</span></a><a href="#agenda" class=""><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="1"></rect><path d="M3.5 10h17M8 3v4M16 3v4"></path></svg><span>Agenda</span></a><a href="#servicos" class="ativo"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="1"></rect><path d="M9 7V5h6v2M3 13h18"></path></svg><span>Guia de serviços</span></a><span class="grupo">Tesouraria</span><a href="#caixa" class=""><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 7.5h15a2.5 2.5 0 0 1 2.5 2.5v8a2 2 0 0 1-2 2h-14a1.5 1.5 0 0 1-1.5-1.5zM3.5 7.5 16 4v3.5"></path><circle cx="16.5" cy="14" r="1.2"></circle></svg><span>Caixa</span></a><a href="#contas" class=""><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16M7 16v-5M12 16V7M17 16V9"></path></svg><span>Prestação de contas</span></a><span class="grupo">Secretaria</span><a href="#estudos" class=""><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg><span>Trabalhos e atas</span></a><a href="#cadastros" class=""><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"></circle><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M16 4.6a3.5 3.5 0 0 1 0 6.8M21 20c0-2.6-1.6-4.8-4-5.6"></path></svg><span>Cadastros</span></a><span class="grupo">Administração</span><a href="#admin" class=""><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"></path><circle cx="15" cy="6" r="2"></circle><circle cx="9" cy="12" r="2"></circle><circle cx="17" cy="18" r="2"></circle></svg><span>Usuários e dados</span></a></nav>
+    <div class="gaveta-pe"><a class="sec" href="#inicio"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6 4 12l6 6M4 12h16"></path></svg><span>Voltar ao site</span></a>
+      <a class="sec sair" href="#inicio"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h5v16h-5M10 8l-4 4 4 4M6 12h10"></path></svg><span>Sair</span></a></div>
+  </aside>
+  <main class="pt"><div class="cab"><h2>Guia de serviços</h2><div class="quem">Paulo S.<br>Tesoureiro</div></div><div class="filtros"><input class="campo busca" placeholder="O que você procura?">
+  <select class="campo"><option>Todas as áreas</option><option>Saúde</option><option>Construção</option><option>Jurídico</option></select>
+  <button class="botao vazio">Oferecer um serviço</button></div>
+  <div class="grade"><div class="item"><span class="rotulo">Jurídico</span><h3>Advocacia cível e trabalhista</h3><p>Carlos M.</p><a class="link" href="#">Contato</a></div><div class="item"><span class="rotulo">Construção</span><h3>Pisos e revestimentos</h3><p>Fábio V.</p><a class="link" href="#">Contato</a></div><div class="item"><span class="rotulo">Alimentação</span><h3>Doces e salgados para eventos</h3><p>Ana, cunhada</p><a class="link" href="#">Contato</a></div><div class="item"><span class="rotulo">Finanças</span><h3>Contabilidade</h3><p>Paulo S.</p><a class="link" href="#">Contato</a></div><div class="item"><span class="rotulo">Saúde</span><h3>Fisioterapia e pilates</h3><p>Márcia, cunhada</p><a class="link" href="#">Contato</a></div><div class="item"><span class="rotulo">Automotivo</span><h3>Mecânica automotiva</h3><p>Jorge L.</p><a class="link" href="#">Contato</a></div></div></main></div></div><div class="estatica" id="caixa"><div class="portal">
+  <input type="checkbox" id="menu-pt-caixa" class="menu-toggle" aria-label="Abrir menu">
+  <header class="barra-pt"><label for="menu-pt-caixa" class="botao-menu"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg><span>Menu</span></label>
+    <span class="barra-tit">Caixa</span><span class="avatar" title="Paulo S. · Tesoureiro">PS</span></header>
+  <label for="menu-pt-caixa" class="veu" aria-hidden="true"></label>
+  <aside aria-label="Menu do portal">
+    <div class="gaveta-topo"><span class="avatar">PS</span><div><b>Paulo S.</b><small>Tesoureiro · Loja nº 321</small></div>
+      <label for="menu-pt-caixa" class="gaveta-fechar" aria-label="Fechar menu"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></label></div>
+    <a class="marca" href="#inicio"><svg class="marca-logo" viewBox="0 0 200 216" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" role="img" aria-label="Esquadro e compasso">
+    <path d="M16 120 L100 204 L184 120 L175 111 L100 186 L25 111 Z"></path>
+    <g stroke-width=".9"><line x1="33.5" y1="119.5" x2="29.5" y2="123.4"></line><line x1="39.1" y1="125.1" x2="36.7" y2="127.5"></line><line x1="44.8" y1="130.8" x2="40.8" y2="134.8"></line><line x1="50.5" y1="136.5" x2="48.1" y2="138.9"></line><line x1="56.1" y1="142.1" x2="52.2" y2="146.1"></line><line x1="61.8" y1="147.8" x2="59.4" y2="150.2"></line><line x1="67.4" y1="153.4" x2="63.5" y2="157.4"></line><line x1="73.1" y1="159.1" x2="70.7" y2="161.5"></line><line x1="78.7" y1="164.7" x2="74.8" y2="168.7"></line><line x1="84.4" y1="170.4" x2="82.0" y2="172.8"></line><line x1="90.1" y1="176.1" x2="86.1" y2="180.0"></line><line x1="166.5" y1="119.5" x2="170.5" y2="123.4"></line><line x1="160.9" y1="125.1" x2="163.3" y2="127.5"></line><line x1="155.2" y1="130.8" x2="159.2" y2="134.8"></line><line x1="149.5" y1="136.5" x2="151.9" y2="138.9"></line><line x1="143.9" y1="142.1" x2="147.8" y2="146.1"></line><line x1="138.2" y1="147.8" x2="140.6" y2="150.2"></line><line x1="132.6" y1="153.4" x2="136.5" y2="157.4"></line><line x1="126.9" y1="159.1" x2="129.3" y2="161.5"></line><line x1="121.3" y1="164.7" x2="125.2" y2="168.7"></line><line x1="115.6" y1="170.4" x2="118.0" y2="172.8"></line><line x1="109.9" y1="176.1" x2="113.9" y2="180.0"></line></g>
+    <g fill="var(--fundo-simbolo, transparent)">
+      <path d="M93 30 L35 178 L45 166 L99.5 36 Z"></path>
+      <path d="M107 30 L165 178 L155 166 L100.5 36 Z"></path>
+      <circle cx="100" cy="22" r="10"></circle>
+    </g>
+    <circle cx="100" cy="22" r="5.2"></circle>
+    <text x="100" y="132" text-anchor="middle" font-family="Cormorant Garamond, Georgia, serif" font-size="50" font-weight="500" fill="var(--ouro)" stroke="none">G</text>
+  </svg><span>Acácia da Serra</span></a><span class="rotulo">Portal do obreiro</span>
+    <nav class="gaveta-nav"><span class="grupo">Geral</span><a href="#painel" class=""><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7"></rect><rect x="13" y="4" width="7" height="7"></rect><rect x="4" y="13" width="7" height="7"></rect><rect x="13" y="13" width="7" height="7"></rect></svg><span>Painel</span></a><a href="#agenda" class=""><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="1"></rect><path d="M3.5 10h17M8 3v4M16 3v4"></path></svg><span>Agenda</span></a><a href="#servicos" class=""><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="1"></rect><path d="M9 7V5h6v2M3 13h18"></path></svg><span>Guia de serviços</span></a><span class="grupo">Tesouraria</span><a href="#caixa" class="ativo"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 7.5h15a2.5 2.5 0 0 1 2.5 2.5v8a2 2 0 0 1-2 2h-14a1.5 1.5 0 0 1-1.5-1.5zM3.5 7.5 16 4v3.5"></path><circle cx="16.5" cy="14" r="1.2"></circle></svg><span>Caixa</span></a><a href="#contas" class=""><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16M7 16v-5M12 16V7M17 16V9"></path></svg><span>Prestação de contas</span></a><span class="grupo">Secretaria</span><a href="#estudos" class=""><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg><span>Trabalhos e atas</span></a><a href="#cadastros" class=""><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"></circle><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M16 4.6a3.5 3.5 0 0 1 0 6.8M21 20c0-2.6-1.6-4.8-4-5.6"></path></svg><span>Cadastros</span></a><span class="grupo">Administração</span><a href="#admin" class=""><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"></path><circle cx="15" cy="6" r="2"></circle><circle cx="9" cy="12" r="2"></circle><circle cx="17" cy="18" r="2"></circle></svg><span>Usuários e dados</span></a></nav>
+    <div class="gaveta-pe"><a class="sec" href="#inicio"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6 4 12l6 6M4 12h16"></path></svg><span>Voltar ao site</span></a>
+      <a class="sec sair" href="#inicio"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h5v16h-5M10 8l-4 4 4 4M6 12h10"></path></svg><span>Sair</span></a></div>
+  </aside>
+  <main class="pt"><div class="cab"><h2>Caixa</h2><div class="quem">Paulo S.<br>Tesoureiro</div></div><div class="numeros"><div><span class="rotulo">Entradas</span><div class="v"><span class="moeda">R$</span>3.118,50</div></div><div><span class="rotulo">Saídas</span><div class="v"><span class="moeda">R$</span>3.101,40</div></div><div><span class="rotulo">Resultado</span><div class="v"><span class="moeda">R$</span>17,10</div></div><div><span class="rotulo">Novembro</span><div class="v">Aberto</div></div></div>
+  <div class="bloco"><span class="rotulo">Novo lançamento</span><div class="form">
+    <input class="campo" type="date"><select class="campo"><option>Entrada</option><option>Saída</option></select>
+    <select class="campo"><option>Mensalidades</option><option>Beneficência</option><option>Despesas do templo</option><option>Capitação</option><option>Ágapes</option><option>Filantropia</option><option>Manutenção</option></select>
+    <input class="campo" placeholder="Valor"><input class="campo" placeholder="Descrição" style="grid-column:span 2">
+    <input class="campo" type="file"><div><button class="botao">Lançar</button></div></div></div>
+  <div class="bloco"><span class="rotulo">Livro caixa — novembro</span><div class="rolagem"><table>
+    <tbody><tr><th>Data</th><th>Descrição</th><th>Categoria</th><th class="num">Valor</th><th class="num">Comprovante</th></tr>
+    <tr><td class="mudo">25/11</td><td>Mensalidades de novembro</td><td class="mudo">Mensalidades</td><td class="num">R$&nbsp;2.700,00</td><td class="num"><a class="link" href="#">ver</a></td></tr><tr><td class="mudo">22/11</td><td>Tronco de Beneficência</td><td class="mudo">Beneficência</td><td class="num">R$&nbsp;418,50</td><td class="num"><a class="link" href="#">ver</a></td></tr><tr><td class="mudo">20/11</td><td>Energia elétrica</td><td class="mudo">Despesas do templo</td><td class="num">−R$&nbsp;286,40</td><td class="num"><a class="link" href="#">ver</a></td></tr><tr><td class="mudo">15/11</td><td>Capitação GORGS — 2º semestre</td><td class="mudo">Capitação</td><td class="num">−R$&nbsp;1.080,00</td><td class="num"><a class="link" href="#">ver</a></td></tr><tr><td class="mudo">12/11</td><td>Ágape</td><td class="mudo">Ágapes</td><td class="num">−R$&nbsp;395,00</td><td class="num"><a class="link" href="#">ver</a></td></tr><tr><td class="mudo">08/11</td><td>Doação ao Lar de Idosos</td><td class="mudo">Filantropia</td><td class="num">−R$&nbsp;600,00</td><td class="num"><a class="link" href="#">ver</a></td></tr><tr><td class="mudo">05/11</td><td>Manutenção do telhado</td><td class="mudo">Manutenção</td><td class="num">−R$&nbsp;740,00</td><td class="num"><a class="link" href="#">ver</a></td></tr>
+  </tbody></table></div><p class="nota"><button class="botao vazio">Fechar o mês</button>&nbsp;&nbsp; Após o fechamento, o balancete segue para aprovação do Venerável Mestre.</p></div></main></div></div><div class="estatica" id="contas"><div class="portal">
+  <input type="checkbox" id="menu-pt-contas" class="menu-toggle" aria-label="Abrir menu">
+  <header class="barra-pt"><label for="menu-pt-contas" class="botao-menu"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg><span>Menu</span></label>
+    <span class="barra-tit">Prestação de contas</span><span class="avatar" title="Paulo S. · Tesoureiro">PS</span></header>
+  <label for="menu-pt-contas" class="veu" aria-hidden="true"></label>
+  <aside aria-label="Menu do portal">
+    <div class="gaveta-topo"><span class="avatar">PS</span><div><b>Paulo S.</b><small>Tesoureiro · Loja nº 321</small></div>
+      <label for="menu-pt-contas" class="gaveta-fechar" aria-label="Fechar menu"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></label></div>
+    <a class="marca" href="#inicio"><svg class="marca-logo" viewBox="0 0 200 216" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" role="img" aria-label="Esquadro e compasso">
+    <path d="M16 120 L100 204 L184 120 L175 111 L100 186 L25 111 Z"></path>
+    <g stroke-width=".9"><line x1="33.5" y1="119.5" x2="29.5" y2="123.4"></line><line x1="39.1" y1="125.1" x2="36.7" y2="127.5"></line><line x1="44.8" y1="130.8" x2="40.8" y2="134.8"></line><line x1="50.5" y1="136.5" x2="48.1" y2="138.9"></line><line x1="56.1" y1="142.1" x2="52.2" y2="146.1"></line><line x1="61.8" y1="147.8" x2="59.4" y2="150.2"></line><line x1="67.4" y1="153.4" x2="63.5" y2="157.4"></line><line x1="73.1" y1="159.1" x2="70.7" y2="161.5"></line><line x1="78.7" y1="164.7" x2="74.8" y2="168.7"></line><line x1="84.4" y1="170.4" x2="82.0" y2="172.8"></line><line x1="90.1" y1="176.1" x2="86.1" y2="180.0"></line><line x1="166.5" y1="119.5" x2="170.5" y2="123.4"></line><line x1="160.9" y1="125.1" x2="163.3" y2="127.5"></line><line x1="155.2" y1="130.8" x2="159.2" y2="134.8"></line><line x1="149.5" y1="136.5" x2="151.9" y2="138.9"></line><line x1="143.9" y1="142.1" x2="147.8" y2="146.1"></line><line x1="138.2" y1="147.8" x2="140.6" y2="150.2"></line><line x1="132.6" y1="153.4" x2="136.5" y2="157.4"></line><line x1="126.9" y1="159.1" x2="129.3" y2="161.5"></line><line x1="121.3" y1="164.7" x2="125.2" y2="168.7"></line><line x1="115.6" y1="170.4" x2="118.0" y2="172.8"></line><line x1="109.9" y1="176.1" x2="113.9" y2="180.0"></line></g>
+    <g fill="var(--fundo-simbolo, transparent)">
+      <path d="M93 30 L35 178 L45 166 L99.5 36 Z"></path>
+      <path d="M107 30 L165 178 L155 166 L100.5 36 Z"></path>
+      <circle cx="100" cy="22" r="10"></circle>
+    </g>
+    <circle cx="100" cy="22" r="5.2"></circle>
+    <text x="100" y="132" text-anchor="middle" font-family="Cormorant Garamond, Georgia, serif" font-size="50" font-weight="500" fill="var(--ouro)" stroke="none">G</text>
+  </svg><span>Acácia da Serra</span></a><span class="rotulo">Portal do obreiro</span>
+    <nav class="gaveta-nav"><span class="grupo">Geral</span><a href="#painel" class=""><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7"></rect><rect x="13" y="4" width="7" height="7"></rect><rect x="4" y="13" width="7" height="7"></rect><rect x="13" y="13" width="7" height="7"></rect></svg><span>Painel</span></a><a href="#agenda" class=""><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="1"></rect><path d="M3.5 10h17M8 3v4M16 3v4"></path></svg><span>Agenda</span></a><a href="#servicos" class=""><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="1"></rect><path d="M9 7V5h6v2M3 13h18"></path></svg><span>Guia de serviços</span></a><span class="grupo">Tesouraria</span><a href="#caixa" class=""><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 7.5h15a2.5 2.5 0 0 1 2.5 2.5v8a2 2 0 0 1-2 2h-14a1.5 1.5 0 0 1-1.5-1.5zM3.5 7.5 16 4v3.5"></path><circle cx="16.5" cy="14" r="1.2"></circle></svg><span>Caixa</span></a><a href="#contas" class="ativo"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16M7 16v-5M12 16V7M17 16V9"></path></svg><span>Prestação de contas</span></a><span class="grupo">Secretaria</span><a href="#estudos" class=""><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg><span>Trabalhos e atas</span></a><a href="#cadastros" class=""><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"></circle><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M16 4.6a3.5 3.5 0 0 1 0 6.8M21 20c0-2.6-1.6-4.8-4-5.6"></path></svg><span>Cadastros</span></a><span class="grupo">Administração</span><a href="#admin" class=""><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"></path><circle cx="15" cy="6" r="2"></circle><circle cx="9" cy="12" r="2"></circle><circle cx="17" cy="18" r="2"></circle></svg><span>Usuários e dados</span></a></nav>
+    <div class="gaveta-pe"><a class="sec" href="#inicio"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6 4 12l6 6M4 12h16"></path></svg><span>Voltar ao site</span></a>
+      <a class="sec sair" href="#inicio"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h5v16h-5M10 8l-4 4 4 4M6 12h10"></path></svg><span>Sair</span></a></div>
+  </aside>
+  <main class="pt"><div class="cab"><h2>Prestação de contas</h2><div class="quem">Paulo S.<br>Tesoureiro</div></div><div class="filtros"><select class="campo"><option>Novembro 2026</option><option>Outubro 2026</option></select><button class="botao vazio">Baixar PDF</button></div>
+  <div class="numeros"><div><span class="rotulo">Saldo anterior</span><div class="v"><span class="moeda">R$</span>10.780,25</div></div><div><span class="rotulo">Entradas</span><div class="v"><span class="moeda">R$</span>3.118,50</div></div><div><span class="rotulo">Saídas</span><div class="v"><span class="moeda">R$</span>3.101,40</div></div><div><span class="rotulo">Saldo final</span><div class="v"><span class="moeda">R$</span>10.797,35</div></div></div>
+  <div class="bloco barras"><span class="rotulo">Onde o recurso foi aplicado</span>
+    <div class="item"><span>Capitação GORGS — 2º semestre</span><div class="trilho"><i style="width:100%"></i></div><span style="text-align:right;font-variant-numeric:tabular-nums">R$&nbsp;1.080,00</span></div><div class="item"><span>Manutenção do telhado</span><div class="trilho"><i style="width:68.51851851851852%"></i></div><span style="text-align:right;font-variant-numeric:tabular-nums">R$&nbsp;740,00</span></div><div class="item"><span>Doação ao Lar de Idosos</span><div class="trilho"><i style="width:55.55555555555556%"></i></div><span style="text-align:right;font-variant-numeric:tabular-nums">R$&nbsp;600,00</span></div><div class="item"><span>Ágape</span><div class="trilho"><i style="width:36.574074074074076%"></i></div><span style="text-align:right;font-variant-numeric:tabular-nums">R$&nbsp;395,00</span></div><div class="item"><span>Energia elétrica</span><div class="trilho"><i style="width:26.51851851851852%"></i></div><span style="text-align:right;font-variant-numeric:tabular-nums">R$&nbsp;286,40</span></div></div>
+  <div class="bloco"><span class="rotulo">Balancetes aprovados</span><div class="rolagem"><table>
+    <tbody><tr><th>Mês</th><th class="num">Entradas</th><th class="num">Saídas</th><th class="num">Saldo</th><th class="num">Aprovado em</th></tr>
+    <tr><td>Novembro</td><td class="num">R$&nbsp;3.118,50</td><td class="num">R$&nbsp;3.101,40</td><td class="num">R$&nbsp;10.797,35</td><td class="num mudo">28/11</td></tr>
+    <tr><td>Outubro</td><td class="num">R$&nbsp;3.510,00</td><td class="num">R$&nbsp;2.870,40</td><td class="num">R$&nbsp;10.780,25</td><td class="num mudo">30/10</td></tr>
+    <tr><td>Setembro</td><td class="num">R$&nbsp;3.290,00</td><td class="num">R$&nbsp;3.105,10</td><td class="num">R$&nbsp;10.140,65</td><td class="num mudo">29/09</td></tr></tbody></table></div></div></main></div></div><div class="estatica" id="estudos"><div class="portal">
+  <input type="checkbox" id="menu-pt-estudos" class="menu-toggle" aria-label="Abrir menu">
+  <header class="barra-pt"><label for="menu-pt-estudos" class="botao-menu"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg><span>Menu</span></label>
+    <span class="barra-tit">Trabalhos e atas</span><span class="avatar" title="Paulo S. · Tesoureiro">PS</span></header>
+  <label for="menu-pt-estudos" class="veu" aria-hidden="true"></label>
+  <aside aria-label="Menu do portal">
+    <div class="gaveta-topo"><span class="avatar">PS</span><div><b>Paulo S.</b><small>Tesoureiro · Loja nº 321</small></div>
+      <label for="menu-pt-estudos" class="gaveta-fechar" aria-label="Fechar menu"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></label></div>
+    <a class="marca" href="#inicio"><svg class="marca-logo" viewBox="0 0 200 216" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" role="img" aria-label="Esquadro e compasso">
+    <path d="M16 120 L100 204 L184 120 L175 111 L100 186 L25 111 Z"></path>
+    <g stroke-width=".9"><line x1="33.5" y1="119.5" x2="29.5" y2="123.4"></line><line x1="39.1" y1="125.1" x2="36.7" y2="127.5"></line><line x1="44.8" y1="130.8" x2="40.8" y2="134.8"></line><line x1="50.5" y1="136.5" x2="48.1" y2="138.9"></line><line x1="56.1" y1="142.1" x2="52.2" y2="146.1"></line><line x1="61.8" y1="147.8" x2="59.4" y2="150.2"></line><line x1="67.4" y1="153.4" x2="63.5" y2="157.4"></line><line x1="73.1" y1="159.1" x2="70.7" y2="161.5"></line><line x1="78.7" y1="164.7" x2="74.8" y2="168.7"></line><line x1="84.4" y1="170.4" x2="82.0" y2="172.8"></line><line x1="90.1" y1="176.1" x2="86.1" y2="180.0"></line><line x1="166.5" y1="119.5" x2="170.5" y2="123.4"></line><line x1="160.9" y1="125.1" x2="163.3" y2="127.5"></line><line x1="155.2" y1="130.8" x2="159.2" y2="134.8"></line><line x1="149.5" y1="136.5" x2="151.9" y2="138.9"></line><line x1="143.9" y1="142.1" x2="147.8" y2="146.1"></line><line x1="138.2" y1="147.8" x2="140.6" y2="150.2"></line><line x1="132.6" y1="153.4" x2="136.5" y2="157.4"></line><line x1="126.9" y1="159.1" x2="129.3" y2="161.5"></line><line x1="121.3" y1="164.7" x2="125.2" y2="168.7"></line><line x1="115.6" y1="170.4" x2="118.0" y2="172.8"></line><line x1="109.9" y1="176.1" x2="113.9" y2="180.0"></line></g>
+    <g fill="var(--fundo-simbolo, transparent)">
+      <path d="M93 30 L35 178 L45 166 L99.5 36 Z"></path>
+      <path d="M107 30 L165 178 L155 166 L100.5 36 Z"></path>
+      <circle cx="100" cy="22" r="10"></circle>
+    </g>
+    <circle cx="100" cy="22" r="5.2"></circle>
+    <text x="100" y="132" text-anchor="middle" font-family="Cormorant Garamond, Georgia, serif" font-size="50" font-weight="500" fill="var(--ouro)" stroke="none">G</text>
+  </svg><span>Acácia da Serra</span></a><span class="rotulo">Portal do obreiro</span>
+    <nav class="gaveta-nav"><span class="grupo">Geral</span><a href="#painel" class=""><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7"></rect><rect x="13" y="4" width="7" height="7"></rect><rect x="4" y="13" width="7" height="7"></rect><rect x="13" y="13" width="7" height="7"></rect></svg><span>Painel</span></a><a href="#agenda" class=""><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="1"></rect><path d="M3.5 10h17M8 3v4M16 3v4"></path></svg><span>Agenda</span></a><a href="#servicos" class=""><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="1"></rect><path d="M9 7V5h6v2M3 13h18"></path></svg><span>Guia de serviços</span></a><span class="grupo">Tesouraria</span><a href="#caixa" class=""><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 7.5h15a2.5 2.5 0 0 1 2.5 2.5v8a2 2 0 0 1-2 2h-14a1.5 1.5 0 0 1-1.5-1.5zM3.5 7.5 16 4v3.5"></path><circle cx="16.5" cy="14" r="1.2"></circle></svg><span>Caixa</span></a><a href="#contas" class=""><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16M7 16v-5M12 16V7M17 16V9"></path></svg><span>Prestação de contas</span></a><span class="grupo">Secretaria</span><a href="#estudos" class="ativo"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg><span>Trabalhos e atas</span></a><a href="#cadastros" class=""><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"></circle><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M16 4.6a3.5 3.5 0 0 1 0 6.8M21 20c0-2.6-1.6-4.8-4-5.6"></path></svg><span>Cadastros</span></a><span class="grupo">Administração</span><a href="#admin" class=""><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"></path><circle cx="15" cy="6" r="2"></circle><circle cx="9" cy="12" r="2"></circle><circle cx="17" cy="18" r="2"></circle></svg><span>Usuários e dados</span></a></nav>
+    <div class="gaveta-pe"><a class="sec" href="#inicio"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6 4 12l6 6M4 12h16"></path></svg><span>Voltar ao site</span></a>
+      <a class="sec sair" href="#inicio"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h5v16h-5M10 8l-4 4 4 4M6 12h10"></path></svg><span>Sair</span></a></div>
+  </aside>
+  <main class="pt"><div class="cab"><h2>Trabalhos e atas</h2><div class="quem">Paulo S.<br>Tesoureiro</div></div>
+  <div class="repo">
+    <div>
+      <div class="filtros" style="margin-bottom:12px">
+        <input class="campo busca" id="busca" placeholder="Buscar por título ou autor" oninput="repo.busca=this.value;repoLista()">
+        <select class="campo" id="pastas" aria-label="Pasta" onchange="repo.pasta=this.value;repoLista()"><option value="" selected="">Todos os arquivos (8)</option><option value="Trabalhos">Trabalhos (4)</option><option value="Instruções">Instruções (1)</option><option value="Atas">Atas (2)</option><option value="Regimentos">Regimentos (1)</option></select>
+        <select class="campo" id="graus" aria-label="Grau" onchange="repo.grau=this.value;repoLista()"><option value="" selected="">Todos os graus (8)</option><option value="Aprendiz">Aprendiz (6)</option><option value="Companheiro">Companheiro (1)</option><option value="Mestre">Mestre (1)</option></select>
+        <button class="botao vazio" onclick="document.getElementById('envio').classList.toggle('aberto')">Enviar arquivo</button></div>
+
+      <div id="envio" class="envio">
+        <label class="soltar" id="soltar" data-ok="1">
+          <input type="file" accept=".pdf,.doc,.docx" hidden="" onchange="repoArquivo(this.files[0])">
+          <span id="soltar-txt">Arraste o arquivo aqui ou <u>escolha no computador</u><br><small class="mudo">PDF ou Word · até 25 MB</small></span>
+        </label>
+        <div class="form" style="margin-top:20px">
+          <input class="campo" id="f-titulo" placeholder="Título do trabalho" style="grid-column:span 2">
+          <input class="campo" id="f-autor" placeholder="Autor" value="Paulo S.">
+          <select class="campo" id="f-pasta"><option>Trabalhos</option><option>Instruções</option><option>Atas</option><option>Regimentos</option></select>
+          <select class="campo" id="f-grau"><option>Aprendiz</option><option>Companheiro</option><option>Mestre</option></select>
+          <div><button class="botao" onclick="repoEnviar()">Publicar</button></div>
+        </div>
+        <p class="nota">O grau define quem pode ver: um trabalho de Mestre não aparece para Aprendizes e Companheiros.</p>
+      </div>
+
+      <div class="rolagem"><table class="arquivos"><thead><tr><th>Arquivo</th><th>Grau</th><th class="num">Tamanho</th><th class="num"></th></tr></thead><tbody id="lista"><tr>
+    <td><a href="javascript:void 0" onclick="repoVer(0)" class="arq"><span class="fmt">pdf</span><span><b>A simbologia da Acácia</b><small>Carlos M. · 26/11/2026 · Trabalhos</small></span></a></td>
+    <td class="mudo">Mestre</td><td class="num mudo">412 KB</td>
+    <td class="num acoes"><a href="javascript:void 0" onclick="repoVer(0)">Ver</a><a href="javascript:void 0" onclick="repoBaixar(0)">Baixar</a></td></tr><tr>
+    <td><a href="javascript:void 0" onclick="repoVer(1)" class="arq"><span class="fmt">docx</span><span><b>A Maçonaria no Rio Grande do Sul</b><small>Jorge L. · 14/09/2026 · Trabalhos</small></span></a></td>
+    <td class="mudo">Aprendiz</td><td class="num mudo">88 KB</td>
+    <td class="num acoes"><a href="javascript:void 0" onclick="repoVer(1)">Ver</a><a href="javascript:void 0" onclick="repoBaixar(1)">Baixar</a></td></tr><tr>
+    <td><a href="javascript:void 0" onclick="repoVer(2)" class="arq"><span class="fmt">pdf</span><span><b>Os números na tradição</b><small>Ricardo T. · 20/08/2026 · Trabalhos</small></span></a></td>
+    <td class="mudo">Companheiro</td><td class="num mudo">236 KB</td>
+    <td class="num acoes"><a href="javascript:void 0" onclick="repoVer(2)">Ver</a><a href="javascript:void 0" onclick="repoBaixar(2)">Baixar</a></td></tr><tr>
+    <td><a href="javascript:void 0" onclick="repoVer(3)" class="arq"><span class="fmt">docx</span><span><b>Fraternidade no cotidiano</b><small>Mateus B. · 02/07/2026 · Trabalhos</small></span></a></td>
+    <td class="mudo">Aprendiz</td><td class="num mudo">54 KB</td>
+    <td class="num acoes"><a href="javascript:void 0" onclick="repoVer(3)">Ver</a><a href="javascript:void 0" onclick="repoBaixar(3)">Baixar</a></td></tr><tr>
+    <td><a href="javascript:void 0" onclick="repoVer(4)" class="arq"><span class="fmt">pdf</span><span><b>O painel do primeiro grau</b><small>Orador · 08/10/2026 · Instruções</small></span></a></td>
+    <td class="mudo">Aprendiz</td><td class="num mudo">1,2 MB</td>
+    <td class="num acoes"><a href="javascript:void 0" onclick="repoVer(4)">Ver</a><a href="javascript:void 0" onclick="repoBaixar(4)">Baixar</a></td></tr><tr>
+    <td><a href="javascript:void 0" onclick="repoVer(5)" class="arq"><span class="fmt">pdf</span><span><b>Ata da sessão de 26 de novembro</b><small>Secretaria · 27/11/2026 · Atas</small></span></a></td>
+    <td class="mudo">Aprendiz</td><td class="num mudo">98 KB</td>
+    <td class="num acoes"><a href="javascript:void 0" onclick="repoVer(5)">Ver</a><a href="javascript:void 0" onclick="repoBaixar(5)">Baixar</a></td></tr><tr>
+    <td><a href="javascript:void 0" onclick="repoVer(6)" class="arq"><span class="fmt">pdf</span><span><b>Ata da sessão de 19 de novembro</b><small>Secretaria · 20/11/2026 · Atas</small></span></a></td>
+    <td class="mudo">Aprendiz</td><td class="num mudo">91 KB</td>
+    <td class="num acoes"><a href="javascript:void 0" onclick="repoVer(6)">Ver</a><a href="javascript:void 0" onclick="repoBaixar(6)">Baixar</a></td></tr><tr>
+    <td><a href="javascript:void 0" onclick="repoVer(7)" class="arq"><span class="fmt">pdf</span><span><b>Regimento interno</b><small>Secretaria · 10/03/2026 · Regimentos</small></span></a></td>
+    <td class="mudo">Aprendiz</td><td class="num mudo">520 KB</td>
+    <td class="num acoes"><a href="javascript:void 0" onclick="repoVer(7)">Ver</a><a href="javascript:void 0" onclick="repoBaixar(7)">Baixar</a></td></tr></tbody></table></div>
+      <p class="nota" id="contagem">8 arquivos · você vê os documentos até o grau de Mestre.</p>
+    </div>
+  </div></main></div></div><div class="estatica" id="cadastros"><div class="portal">
+  <input type="checkbox" id="menu-pt-cadastros" class="menu-toggle" aria-label="Abrir menu">
+  <header class="barra-pt"><label for="menu-pt-cadastros" class="botao-menu"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg><span>Menu</span></label>
+    <span class="barra-tit">Cadastros</span><span class="avatar" title="Paulo S. · Tesoureiro">PS</span></header>
+  <label for="menu-pt-cadastros" class="veu" aria-hidden="true"></label>
+  <aside aria-label="Menu do portal">
+    <div class="gaveta-topo"><span class="avatar">PS</span><div><b>Paulo S.</b><small>Tesoureiro · Loja nº 321</small></div>
+      <label for="menu-pt-cadastros" class="gaveta-fechar" aria-label="Fechar menu"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></label></div>
+    <a class="marca" href="#inicio"><svg class="marca-logo" viewBox="0 0 200 216" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" role="img" aria-label="Esquadro e compasso">
+    <path d="M16 120 L100 204 L184 120 L175 111 L100 186 L25 111 Z"></path>
+    <g stroke-width=".9"><line x1="33.5" y1="119.5" x2="29.5" y2="123.4"></line><line x1="39.1" y1="125.1" x2="36.7" y2="127.5"></line><line x1="44.8" y1="130.8" x2="40.8" y2="134.8"></line><line x1="50.5" y1="136.5" x2="48.1" y2="138.9"></line><line x1="56.1" y1="142.1" x2="52.2" y2="146.1"></line><line x1="61.8" y1="147.8" x2="59.4" y2="150.2"></line><line x1="67.4" y1="153.4" x2="63.5" y2="157.4"></line><line x1="73.1" y1="159.1" x2="70.7" y2="161.5"></line><line x1="78.7" y1="164.7" x2="74.8" y2="168.7"></line><line x1="84.4" y1="170.4" x2="82.0" y2="172.8"></line><line x1="90.1" y1="176.1" x2="86.1" y2="180.0"></line><line x1="166.5" y1="119.5" x2="170.5" y2="123.4"></line><line x1="160.9" y1="125.1" x2="163.3" y2="127.5"></line><line x1="155.2" y1="130.8" x2="159.2" y2="134.8"></line><line x1="149.5" y1="136.5" x2="151.9" y2="138.9"></line><line x1="143.9" y1="142.1" x2="147.8" y2="146.1"></line><line x1="138.2" y1="147.8" x2="140.6" y2="150.2"></line><line x1="132.6" y1="153.4" x2="136.5" y2="157.4"></line><line x1="126.9" y1="159.1" x2="129.3" y2="161.5"></line><line x1="121.3" y1="164.7" x2="125.2" y2="168.7"></line><line x1="115.6" y1="170.4" x2="118.0" y2="172.8"></line><line x1="109.9" y1="176.1" x2="113.9" y2="180.0"></line></g>
+    <g fill="var(--fundo-simbolo, transparent)">
+      <path d="M93 30 L35 178 L45 166 L99.5 36 Z"></path>
+      <path d="M107 30 L165 178 L155 166 L100.5 36 Z"></path>
+      <circle cx="100" cy="22" r="10"></circle>
+    </g>
+    <circle cx="100" cy="22" r="5.2"></circle>
+    <text x="100" y="132" text-anchor="middle" font-family="Cormorant Garamond, Georgia, serif" font-size="50" font-weight="500" fill="var(--ouro)" stroke="none">G</text>
+  </svg><span>Acácia da Serra</span></a><span class="rotulo">Portal do obreiro</span>
+    <nav class="gaveta-nav"><span class="grupo">Geral</span><a href="#painel" class=""><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7"></rect><rect x="13" y="4" width="7" height="7"></rect><rect x="4" y="13" width="7" height="7"></rect><rect x="13" y="13" width="7" height="7"></rect></svg><span>Painel</span></a><a href="#agenda" class=""><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="1"></rect><path d="M3.5 10h17M8 3v4M16 3v4"></path></svg><span>Agenda</span></a><a href="#servicos" class=""><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="1"></rect><path d="M9 7V5h6v2M3 13h18"></path></svg><span>Guia de serviços</span></a><span class="grupo">Tesouraria</span><a href="#caixa" class=""><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 7.5h15a2.5 2.5 0 0 1 2.5 2.5v8a2 2 0 0 1-2 2h-14a1.5 1.5 0 0 1-1.5-1.5zM3.5 7.5 16 4v3.5"></path><circle cx="16.5" cy="14" r="1.2"></circle></svg><span>Caixa</span></a><a href="#contas" class=""><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16M7 16v-5M12 16V7M17 16V9"></path></svg><span>Prestação de contas</span></a><span class="grupo">Secretaria</span><a href="#estudos" class=""><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg><span>Trabalhos e atas</span></a><a href="#cadastros" class="ativo"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"></circle><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M16 4.6a3.5 3.5 0 0 1 0 6.8M21 20c0-2.6-1.6-4.8-4-5.6"></path></svg><span>Cadastros</span></a><span class="grupo">Administração</span><a href="#admin" class=""><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"></path><circle cx="15" cy="6" r="2"></circle><circle cx="9" cy="12" r="2"></circle><circle cx="17" cy="18" r="2"></circle></svg><span>Usuários e dados</span></a></nav>
+    <div class="gaveta-pe"><a class="sec" href="#inicio"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6 4 12l6 6M4 12h16"></path></svg><span>Voltar ao site</span></a>
+      <a class="sec sair" href="#inicio"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h5v16h-5M10 8l-4 4 4 4M6 12h10"></path></svg><span>Sair</span></a></div>
+  </aside>
+  <main class="pt"><div class="cab"><h2>Cadastros</h2><div class="quem">Paulo S.<br>Tesoureiro</div></div><div class="filtros"><select class="campo"><option>Irmãos</option><option>Cunhadas</option><option>Sobrinhos</option><option>Gestões</option></select>
+  <input class="campo busca" placeholder="Buscar"><button class="botao vazio">Novo cadastro</button></div>
+  <div class="rolagem"><table><tbody><tr><th>Nome</th><th>Grau</th><th>Cargo</th><th class="num"></th></tr>
+  <tr><td>Antônio R.</td><td class="mudo">Mestre</td><td class="mudo">Venerável Mestre</td><td class="num"><a class="link" href="#">editar</a></td></tr><tr><td>Carlos M.</td><td class="mudo">Mestre</td><td class="mudo">1º Vigilante</td><td class="num"><a class="link" href="#">editar</a></td></tr><tr><td>Eduardo F.</td><td class="mudo">Mestre</td><td class="mudo">2º Vigilante</td><td class="num"><a class="link" href="#">editar</a></td></tr><tr><td>Jorge L.</td><td class="mudo">Mestre</td><td class="mudo">Secretário</td><td class="num"><a class="link" href="#">editar</a></td></tr><tr><td>Paulo S.</td><td class="mudo">Mestre</td><td class="mudo">Tesoureiro</td><td class="num"><a class="link" href="#">editar</a></td></tr><tr><td>Ricardo T.</td><td class="mudo">Companheiro</td><td class="mudo">—</td><td class="num"><a class="link" href="#">editar</a></td></tr><tr><td>Mateus B.</td><td class="mudo">Aprendiz</td><td class="mudo">—</td><td class="num"><a class="link" href="#">editar</a></td></tr></tbody></table></div></main></div></div><div class="estatica" id="admin"><div class="portal">
+  <input type="checkbox" id="menu-pt-admin" class="menu-toggle" aria-label="Abrir menu">
+  <header class="barra-pt"><label for="menu-pt-admin" class="botao-menu"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg><span>Menu</span></label>
+    <span class="barra-tit">Administração</span><span class="avatar" title="Paulo S. · Tesoureiro">PS</span></header>
+  <label for="menu-pt-admin" class="veu" aria-hidden="true"></label>
+  <aside aria-label="Menu do portal">
+    <div class="gaveta-topo"><span class="avatar">PS</span><div><b>Paulo S.</b><small>Tesoureiro · Loja nº 321</small></div>
+      <label for="menu-pt-admin" class="gaveta-fechar" aria-label="Fechar menu"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></label></div>
+    <a class="marca" href="#inicio"><svg class="marca-logo" viewBox="0 0 200 216" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" role="img" aria-label="Esquadro e compasso">
+    <path d="M16 120 L100 204 L184 120 L175 111 L100 186 L25 111 Z"></path>
+    <g stroke-width=".9"><line x1="33.5" y1="119.5" x2="29.5" y2="123.4"></line><line x1="39.1" y1="125.1" x2="36.7" y2="127.5"></line><line x1="44.8" y1="130.8" x2="40.8" y2="134.8"></line><line x1="50.5" y1="136.5" x2="48.1" y2="138.9"></line><line x1="56.1" y1="142.1" x2="52.2" y2="146.1"></line><line x1="61.8" y1="147.8" x2="59.4" y2="150.2"></line><line x1="67.4" y1="153.4" x2="63.5" y2="157.4"></line><line x1="73.1" y1="159.1" x2="70.7" y2="161.5"></line><line x1="78.7" y1="164.7" x2="74.8" y2="168.7"></line><line x1="84.4" y1="170.4" x2="82.0" y2="172.8"></line><line x1="90.1" y1="176.1" x2="86.1" y2="180.0"></line><line x1="166.5" y1="119.5" x2="170.5" y2="123.4"></line><line x1="160.9" y1="125.1" x2="163.3" y2="127.5"></line><line x1="155.2" y1="130.8" x2="159.2" y2="134.8"></line><line x1="149.5" y1="136.5" x2="151.9" y2="138.9"></line><line x1="143.9" y1="142.1" x2="147.8" y2="146.1"></line><line x1="138.2" y1="147.8" x2="140.6" y2="150.2"></line><line x1="132.6" y1="153.4" x2="136.5" y2="157.4"></line><line x1="126.9" y1="159.1" x2="129.3" y2="161.5"></line><line x1="121.3" y1="164.7" x2="125.2" y2="168.7"></line><line x1="115.6" y1="170.4" x2="118.0" y2="172.8"></line><line x1="109.9" y1="176.1" x2="113.9" y2="180.0"></line></g>
+    <g fill="var(--fundo-simbolo, transparent)">
+      <path d="M93 30 L35 178 L45 166 L99.5 36 Z"></path>
+      <path d="M107 30 L165 178 L155 166 L100.5 36 Z"></path>
+      <circle cx="100" cy="22" r="10"></circle>
+    </g>
+    <circle cx="100" cy="22" r="5.2"></circle>
+    <text x="100" y="132" text-anchor="middle" font-family="Cormorant Garamond, Georgia, serif" font-size="50" font-weight="500" fill="var(--ouro)" stroke="none">G</text>
+  </svg><span>Acácia da Serra</span></a><span class="rotulo">Portal do obreiro</span>
+    <nav class="gaveta-nav"><span class="grupo">Geral</span><a href="#painel" class=""><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7"></rect><rect x="13" y="4" width="7" height="7"></rect><rect x="4" y="13" width="7" height="7"></rect><rect x="13" y="13" width="7" height="7"></rect></svg><span>Painel</span></a><a href="#agenda" class=""><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="1"></rect><path d="M3.5 10h17M8 3v4M16 3v4"></path></svg><span>Agenda</span></a><a href="#servicos" class=""><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="1"></rect><path d="M9 7V5h6v2M3 13h18"></path></svg><span>Guia de serviços</span></a><span class="grupo">Tesouraria</span><a href="#caixa" class=""><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 7.5h15a2.5 2.5 0 0 1 2.5 2.5v8a2 2 0 0 1-2 2h-14a1.5 1.5 0 0 1-1.5-1.5zM3.5 7.5 16 4v3.5"></path><circle cx="16.5" cy="14" r="1.2"></circle></svg><span>Caixa</span></a><a href="#contas" class=""><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16M7 16v-5M12 16V7M17 16V9"></path></svg><span>Prestação de contas</span></a><span class="grupo">Secretaria</span><a href="#estudos" class=""><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg><span>Trabalhos e atas</span></a><a href="#cadastros" class=""><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"></circle><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M16 4.6a3.5 3.5 0 0 1 0 6.8M21 20c0-2.6-1.6-4.8-4-5.6"></path></svg><span>Cadastros</span></a><span class="grupo">Administração</span><a href="#admin" class="ativo"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"></path><circle cx="15" cy="6" r="2"></circle><circle cx="9" cy="12" r="2"></circle><circle cx="17" cy="18" r="2"></circle></svg><span>Usuários e dados</span></a></nav>
+    <div class="gaveta-pe"><a class="sec" href="#inicio"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6 4 12l6 6M4 12h16"></path></svg><span>Voltar ao site</span></a>
+      <a class="sec sair" href="#inicio"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h5v16h-5M10 8l-4 4 4 4M6 12h10"></path></svg><span>Sair</span></a></div>
+  </aside>
+  <main class="pt"><div class="cab"><h2>Administração</h2><div class="quem">Paulo S.<br>Tesoureiro</div></div><div class="duas-pt">
+  <div class="bloco"><span class="rotulo">Usuários</span><table><tbody><tr><th>Nome</th><th>Acesso</th><th class="num">Último acesso</th></tr>
+  <tr><td>Antônio R.</td><td class="mudo">Venerável Mestre</td><td class="num mudo">hoje</td></tr><tr><td>Paulo S.</td><td class="mudo">Tesoureiro</td><td class="num mudo">hoje</td></tr><tr><td>Jorge L.</td><td class="mudo">Secretário</td><td class="num mudo">ontem</td></tr><tr><td>Ana</td><td class="mudo">Cunhada</td><td class="num mudo">há 5 dias</td></tr></tbody></table>
+  <p class="nota"><button class="botao vazio">Convidar por e-mail</button></p></div>
+  <div class="bloco"><span class="rotulo">Dados da Loja</span><div class="form" style="grid-template-columns:1fr">
+  <input class="campo" placeholder="Número da Loja" value="321"><input class="campo" placeholder="Endereço do templo" value="Rua Felisbino Monteiro, 49"><input class="campo" placeholder="Dia e horário das sessões" value="Segundas-feiras, às 20h"><input class="campo" placeholder="E-mail de contato"><div><button class="botao">Salvar</button></div></div></div></div></main></div></div></div><!--fim-app-->
+
+<script>
+// ---------- Símbolos desenhados em vetor ----------
+// Logo da Loja redesenhado a partir do original (triângulo com esquadro, compasso,
+// estrela flamígera e ramos de acácia). Cor = currentColor; detalhes = var(--ouro).
+
+// Ramo de acácia: haste curva com folíolos alternados
+function ramo(lado){
+  const s = lado; // -1 esquerda, 1 direita
+  const pts = [];
+  // pontos ao longo de uma curva quadrática de (150,220) até (150+s*54,196), controle (150+s*30,224)
+  const P = t => {
+    const x0=150, y0=220, cx=150+s*32, cy=224, x1=150+s*56, y1=194;
+    return [(1-t)*(1-t)*x0+2*(1-t)*t*cx+t*t*x1, (1-t)*(1-t)*y0+2*(1-t)*t*cy+t*t*y1];
+  };
+  let d = 'M150 220 Q'+(150+s*32)+' 224 '+(150+s*56)+' 194';
+  let folhas = '';
+  for (let i=1;i<=7;i++){
+    const t = 0.12 + i*0.115; if (t>1) break;
+    const [x,y] = P(t), [x2,y2] = P(Math.min(t+.01,1));
+    const ang = Math.atan2(y2-y, x2-x)*180/Math.PI;
+    const tam = 5.6 - i*0.35;
+    folhas += `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="${tam.toFixed(1)}" ry="1.9" transform="rotate(${(ang-48*s).toFixed(0)} ${x.toFixed(1)} ${y.toFixed(1)}) translate(${(tam*.9).toFixed(1)} 0)"/>`;
+    folhas += `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="${tam.toFixed(1)}" ry="1.9" transform="rotate(${(ang+48*s).toFixed(0)} ${x.toFixed(1)} ${y.toFixed(1)}) translate(${(tam*.9).toFixed(1)} 0)"/>`;
+  }
+  return `<path d="${d}"/>` + `<g fill="currentColor" stroke="none" opacity=".9">${folhas}</g>`;
+}
+
+// Estrela de cinco pontas
+function estrela(cx, cy, r){
+  let p = [];
+  for (let i=0;i<10;i++){
+    const a = -Math.PI/2 + i*Math.PI/5, rr = i%2 ? r*.42 : r;
+    p.push((cx+rr*Math.cos(a)).toFixed(1)+','+(cy+rr*Math.sin(a)).toFixed(1));
+  }
+  return `<polygon points="${p.join(' ')}"/>`;
+}
+
+// Ícones de linha (sem emojis), no mesmo traço fino do site
+const ICONES = {
+  menu:'<path d="M4 7h16M4 12h16M4 17h16"/>',
+  fechar:'<path d="M6 6l12 12M18 6 6 18"/>',
+  inicio:'<path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/>',
+  loja:'<path d="M3 21h18M5 10v11M10 10v11M14 10v11M19 10v11M2.5 10 12 4l9.5 6z"/>',
+  templo:'<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>',
+  compasso:'<circle cx="12" cy="4.5" r="1.5"/><path d="M11.3 6 6 19M12.7 6 18 19M4 13l8 7 8-7"/>',
+  social:'<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',
+  contato:'<rect x="3" y="5" width="18" height="14" rx="1"/><path d="m3.5 6 8.5 7 8.5-7"/>',
+  chave:'<circle cx="8" cy="15" r="4"/><path d="m11 12 9-9M16.5 5.5l2 2M14.5 7.5l2 2"/>',
+  painel:'<rect x="4" y="4" width="7" height="7"/><rect x="13" y="4" width="7" height="7"/><rect x="4" y="13" width="7" height="7"/><rect x="13" y="13" width="7" height="7"/>',
+  agenda:'<rect x="3.5" y="5" width="17" height="15.5" rx="1"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+  servicos:'<rect x="3" y="7" width="18" height="13" rx="1"/><path d="M9 7V5h6v2M3 13h18"/>',
+  caixa:'<path d="M3.5 7.5h15a2.5 2.5 0 0 1 2.5 2.5v8a2 2 0 0 1-2 2h-14a1.5 1.5 0 0 1-1.5-1.5zM3.5 7.5 16 4v3.5"/><circle cx="16.5" cy="14" r="1.2"/>',
+  contas:'<path d="M4 20h16M7 16v-5M12 16V7M17 16V9"/>',
+  pasta:'<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+  pessoas:'<circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M16 4.6a3.5 3.5 0 0 1 0 6.8M21 20c0-2.6-1.6-4.8-4-5.6"/>',
+  ajustes:'<path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/>',
+  voltar:'<path d="M10 6 4 12l6 6M4 12h16"/>',
+  sair:'<path d="M14 4h5v16h-5M10 8l-4 4 4 4M6 12h10"/>',
+};
+const ICONE = n => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${ICONES[n]}</svg>`;
+
+let _logoN = 0;
+function LOGO(cls='', comTexto=true){
+  const n = ++_logoN;
+  let raios = '';
+  for (let i=0;i<16;i++){
+    const a = i*Math.PI/8, r1 = 26, r2 = i%2 ? 33 : 39;
+    raios += `<line x1="${(150+r1*Math.cos(a)).toFixed(1)}" y1="${(130+r1*Math.sin(a)).toFixed(1)}" x2="${(150+r2*Math.cos(a)).toFixed(1)}" y2="${(130+r2*Math.sin(a)).toFixed(1)}"/>`;
+  }
+  const texto = comTexto ? `
+    <defs>
+      <path id="lado-esq-${n}" d="M37.7 236 L150 41.5"/>
+      <path id="lado-dir-${n}" d="M150 41.5 L262.3 236"/>
+    </defs>
+    <g class="logo-texto" fill="currentColor" stroke="none" font-family="Inter, system-ui, sans-serif" font-size="9.5" letter-spacing="2.4">
+      <text><textPath href="#lado-esq-${n}" startOffset="50%" text-anchor="middle">OR∴ DE SOBRADINHO</textPath></text>
+      <text><textPath href="#lado-dir-${n}" startOffset="50%" text-anchor="middle">G∴ O∴ R∴ G∴ S∴</textPath></text>
+      <text x="150" y="246" text-anchor="middle" font-size="8.6" letter-spacing="1.6">AUG∴ RESP∴ LOJ∴ ACÁCIA DA SERRA</text>
+    </g>` : '';
+  return `<svg class="${cls}" viewBox="0 0 300 262" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" role="img" aria-label="Logo da Loja Acácia da Serra">
+    <polygon points="150,6 6,256 294,256" stroke-width="1.6"/>
+    <polygon points="150,14 14,250 286,250" stroke-width=".6" opacity=".6"/>
+    <polygon points="150,57.5 51.6,228 248.4,228" stroke-width="1"/>
+    ${texto}
+    <g stroke="var(--ouro)" stroke-width=".9" opacity=".85">${raios}</g>
+    <g stroke-width="1.3">
+      <!-- compasso -->
+      <circle cx="150" cy="80" r="4.2"/>
+      <path d="M147.4 83.8 L111 191 L117.8 183.5 L150 93 Z M152.6 83.8 L189 191 L182.2 183.5 L150 93 Z" fill="var(--fundo-simbolo, transparent)"/>
+      <!-- esquadro -->
+      <path d="M104 152 L150 198 L196 152 L190 146 L150 186 L110 146 Z" fill="var(--fundo-simbolo, transparent)"/>
+    </g>
+    <g stroke="var(--ouro)" stroke-width="1.2" fill="var(--fundo-simbolo, transparent)">${estrela(150,130,21)}</g>
+    <text x="150" y="134.6" text-anchor="middle" font-family="Cormorant Garamond, Georgia, serif" font-size="12" font-weight="500" fill="var(--ouro)" stroke="none">G</text>
+    <g stroke-width="1">${ramo(-1)}${ramo(1)}</g>
+  </svg>`;
+}
+
+// Esquadro e compasso com a letra G (versão refinada da opção enviada)
+function ESQUADRO(cls=''){
+  let marcas = '';
+  // graduações na borda interna dos dois braços, apontando para a borda externa
+  const k = 0.7071;
+  for (const s of [-1,1]){            // -1 braço esquerdo, 1 braço direito
+    for (let i=0;i<11;i++){
+      const u = 12 + i*8;
+      const bx = 100 + s*(75 - u*k*1.0) * 1, by = 111 + u*k;
+      const x = s<0 ? 25 + u*k : 175 - u*k;
+      const L = i%2 ? 3.4 : 5.6;
+      marcas += `<line x1="${x.toFixed(1)}" y1="${by.toFixed(1)}" x2="${(x + s*L*k).toFixed(1)}" y2="${(by + L*k).toFixed(1)}"/>`;
+    }
+  }
+  return `<svg class="${cls}" viewBox="0 0 200 216" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" role="img" aria-label="Esquadro e compasso">
+    <path d="M16 120 L100 204 L184 120 L175 111 L100 186 L25 111 Z"/>
+    <g stroke-width=".9">${marcas}</g>
+    <g fill="var(--fundo-simbolo, transparent)">
+      <path d="M93 30 L35 178 L45 166 L99.5 36 Z"/>
+      <path d="M107 30 L165 178 L155 166 L100.5 36 Z"/>
+      <circle cx="100" cy="22" r="10"/>
+    </g>
+    <circle cx="100" cy="22" r="5.2"/>
+    <text x="100" y="132" text-anchor="middle" font-family="Cormorant Garamond, Georgia, serif" font-size="50" font-weight="500" fill="var(--ouro)" stroke="none">G</text>
+  </svg>`;
+}
+
+// ---------- dados de exemplo (no site real vêm do Supabase) ----------
+const eventos = [
+  {d:'07',m:'Dez',t:'Sessão ordinária',s:'Segunda, 20h · Templo'},
+  {d:'13',m:'Dez',t:'Natal Solidário',s:'Domingo, 9h · Entrega de cestas',pub:true},
+  {d:'14',m:'Dez',t:'Sessão de instrução',s:'Segunda, 20h · Templo'},
+  {d:'21',m:'Dez',t:'Sessão magna e eleição',s:'Segunda, 20h · Templo'},
+  {d:'26',m:'Dez',t:'Confraternização com as famílias',s:'Sábado, 20h30 · Salão de festas'},
+];
+const lanc = [
+  ['25/11','Mensalidades de novembro','Mensalidades','e',2700],
+  ['22/11','Tronco de Beneficência','Beneficência','e',418.5],
+  ['20/11','Energia elétrica','Despesas do templo','s',286.4],
+  ['15/11','Capitação GORGS — 2º semestre','Capitação','s',1080],
+  ['12/11','Ágape','Ágapes','s',395],
+  ['08/11','Doação ao Lar de Idosos','Filantropia','s',600],
+  ['05/11','Manutenção do telhado','Manutenção','s',740],
+];
+// Repositório de trabalhos (no site real: tabela 'documentos' + bucket 'documentos' do Supabase)
+const PASTAS = ['Trabalhos','Instruções','Atas','Regimentos'];
+const GRAUS = ['Aprendiz','Companheiro','Mestre'];
+const docs = [
+  {titulo:'A simbologia da Acácia',pasta:'Trabalhos',autor:'Carlos M.',grau:'Mestre',data:'26/11/2026',tipo:'pdf',bytes:412000},
+  {titulo:'A Maçonaria no Rio Grande do Sul',pasta:'Trabalhos',autor:'Jorge L.',grau:'Aprendiz',data:'14/09/2026',tipo:'docx',bytes:88000},
+  {titulo:'Os números na tradição',pasta:'Trabalhos',autor:'Ricardo T.',grau:'Companheiro',data:'20/08/2026',tipo:'pdf',bytes:236000},
+  {titulo:'Fraternidade no cotidiano',pasta:'Trabalhos',autor:'Mateus B.',grau:'Aprendiz',data:'02/07/2026',tipo:'docx',bytes:54000},
+  {titulo:'O painel do primeiro grau',pasta:'Instruções',autor:'Orador',grau:'Aprendiz',data:'08/10/2026',tipo:'pdf',bytes:1240000},
+  {titulo:'Ata da sessão de 26 de novembro',pasta:'Atas',autor:'Secretaria',grau:'Aprendiz',data:'27/11/2026',tipo:'pdf',bytes:98000},
+  {titulo:'Ata da sessão de 19 de novembro',pasta:'Atas',autor:'Secretaria',grau:'Aprendiz',data:'20/11/2026',tipo:'pdf',bytes:91000},
+  {titulo:'Regimento interno',pasta:'Regimentos',autor:'Secretaria',grau:'Aprendiz',data:'10/03/2026',tipo:'pdf',bytes:520000},
+];
+const repo = {pasta:'', busca:'', grau:'', novo:null};
+const tamanho = b => b > 1e6 ? (b/1e6).toFixed(1).replace('.',',')+' MB' : Math.round(b/1e3)+' KB';
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+function repoLista(){
+  const nav = document.getElementById('pastas'); if(!nav) return;
+  // pastas e graus no mesmo padrão: menu de seleção com a contagem de arquivos
+  const opcoes = (lista, atual) => lista.map(([k,n,c]) =>
+    `<option value="${k}"${atual===k?' selected':''}>${n} (${c})</option>`).join('');
+  nav.innerHTML = opcoes([['','Todos os arquivos',docs.length], ...PASTAS.map(p=>[p,p,docs.filter(d=>d.pasta===p).length])], repo.pasta);
+  const naPasta = docs.filter(d => !repo.pasta || d.pasta === repo.pasta);
+  document.getElementById('graus').innerHTML =
+    opcoes([['','Todos os graus',naPasta.length], ...GRAUS.map(g=>[g,g,naPasta.filter(d=>d.grau===g).length])], repo.grau);
+  const q = repo.busca.toLowerCase();
+  const itens = docs.map((d,i)=>[d,i]).filter(([d])=>(!repo.pasta||d.pasta===repo.pasta)&&(!repo.grau||d.grau===repo.grau)
+    &&(!q||(d.titulo+' '+d.autor).toLowerCase().includes(q)));
+  document.getElementById('lista').innerHTML = itens.map(([d,i])=>`<tr>
+    <td><a href="javascript:void 0" onclick="repoVer(${i})" class="arq"><span class="fmt">${d.tipo}</span><span><b>${esc(d.titulo)}</b><small>${esc(d.autor)} · ${d.data}${repo.pasta?'':' · '+d.pasta}</small></span></a></td>
+    <td class="mudo">${d.grau}</td><td class="num mudo">${tamanho(d.bytes)}</td>
+    <td class="num acoes"><a href="javascript:void 0" onclick="repoVer(${i})">Ver</a><a href="javascript:void 0" onclick="repoBaixar(${i})">Baixar</a></td></tr>`).join('')
+    || `<tr><td colspan="4" class="mudo" style="padding:40px 0">Nenhum arquivo encontrado.</td></tr>`;
+  document.getElementById('contagem').textContent = `${itens.length} ${itens.length===1?'arquivo':'arquivos'} · você vê os documentos até o grau de Mestre.`;
+  const z = document.getElementById('soltar');
+  if (z && !z.dataset.ok){ z.dataset.ok=1;
+    ['dragover','dragenter'].forEach(e=>z.addEventListener(e,ev=>{ev.preventDefault();z.classList.add('sobre')}));
+    ['dragleave','drop'].forEach(e=>z.addEventListener(e,ev=>{ev.preventDefault();z.classList.remove('sobre')}));
+    z.addEventListener('drop',ev=>repoArquivo(ev.dataTransfer.files[0]));
+  }
+}
+function repoArquivo(f){
+  if(!f) return;
+  const ext = f.name.split('.').pop().toLowerCase();
+  if(!['pdf','doc','docx'].includes(ext)) return alert('Envie um arquivo PDF ou Word.');
+  if(f.size > 25e6) return alert('O arquivo passa de 25 MB.');
+  repo.novo = f;
+  document.getElementById('soltar-txt').innerHTML = `<b>${esc(f.name)}</b><br><small class="mudo">${tamanho(f.size)} · clique para trocar</small>`;
+  const t = document.getElementById('f-titulo'); if(!t.value) t.value = f.name.replace(/\.[^.]+$/,'').replace(/[-_]+/g,' ');
+}
+function repoEnviar(){
+  const f = repo.novo; if(!f) return alert('Escolha o arquivo primeiro.');
+  const v = id => document.getElementById(id).value.trim();
+  docs.unshift({titulo:v('f-titulo')||f.name, pasta:v('f-pasta'), autor:v('f-autor')||'—', grau:v('f-grau'),
+    data:new Date().toLocaleDateString('pt-BR'), tipo:f.name.split('.').pop().toLowerCase(), bytes:f.size, arquivo:f});
+  repo.novo = null; repo.pasta = v('f-pasta');
+  document.getElementById('envio').classList.remove('aberto');
+  document.getElementById('f-titulo').value='';
+  document.getElementById('soltar-txt').innerHTML = 'Arraste o arquivo aqui ou <u>escolha no computador</u><br><small class="mudo">PDF ou Word · até 25 MB</small>';
+  repoLista();
+}
+
+// PDF de exemplo gerado na hora, para os arquivos fictícios poderem ser abertos e baixados
+function pdfExemplo(d){
+  const linhas = [['F2',22,d.titulo],['F1',11,`${d.autor}  ·  ${d.data}  ·  Grau de ${d.grau}`],['F1',11,''],
+    ['F1',11,'A.R.L.S. Acácia da Serra  —  Oriente de Sobradinho, RS'],['F1',11,''],
+    ['F1',11,'Documento de exemplo do repositório de trabalhos.'],['F1',11,'No site real, aqui aparece o arquivo enviado pelo irmão.']];
+  let y = 760, s = 'BT\n';
+  for (const [f,t,txt] of linhas){ s += `/${f} ${t} Tf 1 0 0 1 72 ${y} Tm (${txt.replace(/[\\()]/g,'\\$&')}) Tj\n`; y -= t + 14; }
+  s += 'ET\n0.66 0.53 0.29 RG 0.6 w 72 700 m 120 700 l S\n';
+  const objs = ['<< /Type /Catalog /Pages 2 0 R >>','<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+    '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 5 0 R /F2 6 0 R >> >> /Contents 4 0 R >>',
+    `<< /Length ${s.length} >>\nstream\n${s}endstream`,
+    '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>',
+    '<< /Type /Font /Subtype /Type1 /BaseFont /Times-Roman /Encoding /WinAnsiEncoding >>'];
+  let out = '%PDF-1.4\n', offs = [];
+  objs.forEach((o,i)=>{ offs.push(out.length); out += `${i+1} 0 obj\n${o}\nendobj\n`; });
+  const x = out.length;
+  out += `xref\n0 ${objs.length+1}\n0000000000 65535 f \n` + offs.map(o=>String(o).padStart(10,'0')+' 00000 n \n').join('')
+       + `trailer\n<< /Size ${objs.length+1} /Root 1 0 R >>\nstartxref\n${x}\n%%EOF`;
+  return new Blob([Uint8Array.from(out, c => c === '—' ? 151 : c.charCodeAt(0) & 255)], {type:'application/pdf'});
+}
+const arquivoDe = d => d.arquivo || pdfExemplo(d);
+const nomeDe = d => d.arquivo ? d.arquivo.name : d.titulo.replace(/\s+/g,'-').toLowerCase() + '.pdf';
+
+function repoBaixar(i){
+  const d = docs[i], a = document.createElement('a');
+  a.href = URL.createObjectURL(arquivoDe(d)); a.download = nomeDe(d); a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href), 4000);
+}
+async function repoVer(i){
+  const d = docs[i];
+  const v = document.createElement('div'); v.className = 'visor';
+  v.innerHTML = `<div class="visor-topo"><div><span class="rotulo">${d.pasta} · ${d.grau}</span><div class="visor-tit">${esc(d.titulo)}</div></div>
+    <div class="visor-acoes"><a class="link" href="javascript:void 0" id="v-baixar">Baixar</a><a class="link" href="javascript:void 0" id="v-fechar">Fechar</a></div></div>
+    <div class="visor-corpo" id="v-corpo"><p class="mudo" style="padding:40px">Carregando…</p></div>`;
+  document.body.appendChild(v); document.body.style.overflow='hidden';
+  const fechar = () => { v.remove(); document.body.style.overflow=''; removeEventListener('keydown', esc_); };
+  const esc_ = e => e.key==='Escape' && fechar();
+  addEventListener('keydown', esc_);
+  v.querySelector('#v-fechar').onclick = fechar;
+  v.querySelector('#v-baixar').onclick = () => repoBaixar(i);
+  const corpo = v.querySelector('#v-corpo'), blob = arquivoDe(d), ext = d.arquivo ? d.tipo : 'pdf';
+  if (ext === 'pdf') {
+    corpo.innerHTML = `<iframe src="${URL.createObjectURL(blob)}" title="${esc(d.titulo)}"></iframe>`;
+  } else if (ext === 'docx') {
+    try {
+      if (!window.mammoth) await new Promise((ok,erro)=>{ const s=document.createElement('script');
+        s.src='https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js'; s.onload=ok; s.onerror=erro; document.head.appendChild(s); });
+      const r = await mammoth.convertToHtml({arrayBuffer: await blob.arrayBuffer()});
+      corpo.innerHTML = `<article class="folha">${r.value}</article>`;
+    } catch(e){ corpo.innerHTML = `<p class="mudo" style="padding:40px">Não foi possível exibir este arquivo. Use “Baixar”.</p>`; }
+  } else {
+    corpo.innerHTML = `<p class="mudo" style="padding:40px">Arquivos .doc antigos não abrem no navegador. Use “Baixar”, ou salve como .docx ou PDF antes de enviar.</p>`;
+  }
+}
+const servicos = [
+  ['Advocacia cível e trabalhista','Jurídico','Carlos M.'],
+  ['Pisos e revestimentos','Construção','Fábio V.'],
+  ['Doces e salgados para eventos','Alimentação','Ana, cunhada'],
+  ['Contabilidade','Finanças','Paulo S.'],
+  ['Fisioterapia e pilates','Saúde','Márcia, cunhada'],
+  ['Mecânica automotiva','Automotivo','Jorge L.'],
+];
+const irmaos = [
+  ['Antônio R.','Mestre','Venerável Mestre'],
+  ['Carlos M.','Mestre','1º Vigilante'],
+  ['Eduardo F.','Mestre','2º Vigilante'],
+  ['Jorge L.','Mestre','Secretário'],
+  ['Paulo S.','Mestre','Tesoureiro'],
+  ['Ricardo T.','Companheiro','—'],
+  ['Mateus B.','Aprendiz','—'],
+];
+const real = v => v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+
+// ---------- site público: página única, rolável ----------
+const pubNav = [['loja','A Loja'],['templo','O Templo'],['social','Ações sociais'],['contato','Contato']];
+const SECOES = ['inicio','loja','templo','maconaria','social','contato'];
+
+const gavetaPub = [['inicio','Início','inicio'],['loja','A Loja','loja'],['templo','O Templo','templo'],
+  ['maconaria','Maçonaria','compasso'],['social','Ações sociais','social'],['contato','Contato','contato']];
+const sitePublico = () => `
+  <input type="checkbox" id="menu-toggle" class="menu-toggle" aria-label="Abrir menu">
+  <header class="pub" id="topo"><div class="wrap">
+    <a class="marca" href="#inicio">${ESQUADRO('marca-logo')}<span>Acácia da Serra</span></a>
+    <label for="menu-toggle" class="botao-menu">${ICONE('menu')}<span>Menu</span></label>
+    <nav class="pub">${pubNav.map(([k,n])=>`<a href="#${k}" data-sec="${k}">${n}</a>`).join('')}
+      <a href="#login" class="acesso">Acesso</a></nav>
+  </div></header>
+  <label for="menu-toggle" class="veu" aria-hidden="true"></label>
+  <div class="gaveta" role="dialog" aria-label="Menu do site">
+    <div class="gaveta-topo">${ESQUADRO('gaveta-logo')}<div><b>Acácia da Serra</b><small>Loja nº 321 · Sobradinho, RS</small></div>
+      <label for="menu-toggle" class="gaveta-fechar" aria-label="Fechar menu">${ICONE('fechar')}</label></div>
+    <nav class="gaveta-nav"><span class="grupo">Navegação</span>
+      ${gavetaPub.map(([k,n,ic])=>`<a href="#${k}" data-sec="${k}" onclick="menuPub(false)">${ICONE(ic)}<span>${n}</span></a>`).join('')}</nav>
+    <div class="gaveta-pe"><a class="botao" href="#login">${ICONE('chave')}<span>Acesso dos irmãos</span></a></div>
+  </div>
+  <main>
+    <section class="abertura" id="inicio"><div class="wrap">
+      <div><span class="rotulo">Loja nº 321 &nbsp;·&nbsp; Sobradinho, RS</span>
+        <h1>Acácia<br>da Serra</h1>
+        <p>Uma loja maçônica dedicada ao aperfeiçoamento do homem e ao bem da comunidade.</p>
+        <a class="link" href="#loja">Conheça a Loja</a></div>
+      ${LOGO('emblema')}
+    </div><span class="rolar" aria-hidden="true"></span></section>
+
+    <section class="secao" id="loja"><div class="wrap duas">
+      <div><span class="rotulo">A Loja</span><h2 class="titulo-pg">Nossa história</h2></div>
+      <div>
+        <div class="texto">
+          <p>A Augusta e Respeitável Loja Simbólica Acácia da Serra, nº 321, reúne seus obreiros no Oriente de Sobradinho. [Texto sobre a fundação e os fundadores.]</p>
+          <p class="mudo">Trabalhamos no Rito Escocês Antigo e Aceito, no Oriente de Sobradinho, região Centro-Serra do Rio Grande do Sul, sob a jurisdição do Grande Oriente do Rio Grande do Sul.</p>
+        </div>
+      </div>
+    </div></section>
+
+    <section class="templo" id="templo">
+      <div class="templo-foto" role="img" aria-label="Foto do templo">
+        <!-- Trocar pelo arquivo real: <img src="templo.jpg" alt="Fachada do templo da Acácia da Serra"> -->
+        <span class="rotulo">Foto do templo</span>
+      </div>
+      <div class="wrap templo-info">
+        <div><span class="rotulo">O Templo</span><h2 class="titulo-pg">Onde nos reunimos</h2></div>
+        <div class="templo-dados">
+          <div><span class="rotulo">Endereço</span><p>Rua Felisbino Monteiro, 49<br>Sobradinho — RS</p></div>
+          <div><span class="rotulo">Sessões</span><p>Segundas-feiras, às 20h</p></div>
+          <div><a class="link" href="https://www.google.com/maps/search/?api=1&query=Rua+Felisbino+Monteiro+49+Sobradinho+RS" target="_blank" rel="noopener">Ver no mapa</a></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="faixa" id="maconaria"><div class="wrap">
+      ${ESQUADRO('esquadro')}
+      <span class="rotulo">Maçonaria</span>
+      <blockquote>Uma instituição fraternal, filosófica e filantrópica, que busca o aperfeiçoamento moral e intelectual do homem e a prática da beneficência.</blockquote>
+    </div></section>
+
+    <section class="secao" id="social"><div class="wrap duas">
+      <div><span class="rotulo">Ações sociais</span><h2 class="titulo-pg">Na comunidade</h2></div>
+      <div>
+        <ul class="lista">
+          <li><span class="rotulo">Dezembro</span><span class="t">Natal Solidário</span><span class="mudo">Cestas básicas</span></li>
+          <li><span class="rotulo">Mensal</span><span class="t">Lar de Idosos</span><span class="mudo">Doações</span></li>
+          <li><span class="rotulo">Inverno</span><span class="t">Campanha do Agasalho</span><span class="mudo">Roupas e cobertores</span></li></ul>
+        <div class="destaque"><span class="rotulo">Próximo encontro aberto</span>
+          <h3>Natal Solidário</h3>
+          <p class="mudo">13 de dezembro, às 9h. Arrecadação e entrega de cestas a famílias de Sobradinho.</p></div>
+      </div>
+    </div></section>
+
+    <section class="secao" id="contato"><div class="wrap duas">
+      <div><span class="rotulo">Contato</span><h2 class="titulo-pg">Fale conosco</h2></div>
+      <div>
+        <p class="mudo" style="margin-bottom:40px">Envie sua mensagem. A Secretaria responde em breve.</p>
+        <div class="form form-contato" style="grid-template-columns:1fr 1fr">
+          <input class="campo" placeholder="Nome"><input class="campo" placeholder="E-mail ou telefone">
+          <textarea class="campo" rows="3" placeholder="Mensagem" style="grid-column:1/-1"></textarea>
+          <div><button class="botao" onclick="alert('No site real, a mensagem vai para a Secretaria.')">Enviar</button></div></div>
+      </div>
+    </div></section>
+  </main>
+  <footer class="pub"><div class="wrap">
+    <span>A∴R∴L∴S∴ Acácia da Serra nº 321 &nbsp;·&nbsp; Rua Felisbino Monteiro, 49 — Sobradinho, RS</span>
+    <div class="redes"><a href="#login">Portal do obreiro</a></div>
+  </div></footer>`;
+
+function menuPub(abrir){
+  const t = document.getElementById('menu-toggle');
+  if (t) t.checked = abrir ?? !t.checked;
+}
+// Topo muda de cor ao sair do vermelho e marca a seção visível no menu
+function observarPublico(){
+  const h = document.getElementById('topo'); if(!h) return;
+  const ab = document.getElementById('inicio');
+  const aoRolar = () => h.classList.toggle('rolado', ab.getBoundingClientRect().bottom < 72);
+  window.onscroll = aoRolar; aoRolar();
+  new IntersectionObserver(([e]) => h.classList.toggle('rolado', !e.isIntersecting),
+    {rootMargin:'-72px 0px 0px 0px'}).observe(ab);
+  const io = new IntersectionObserver(es => es.forEach(e => { if(e.isIntersecting)
+    document.querySelectorAll('a[data-sec]').forEach(a => a.classList.toggle('ativo', a.dataset.sec === e.target.id)); }),
+    {rootMargin:'-45% 0px -50% 0px'});
+  SECOES.forEach(id => io.observe(document.getElementById(id)));
+}
+
+// ---------- portal ----------
+const ptNav = [
+  ['Geral', [['painel','Painel','painel'],['agenda','Agenda','agenda'],['servicos','Guia de serviços','servicos']]],
+  ['Tesouraria', [['caixa','Caixa','caixa'],['contas','Prestação de contas','contas']]],
+  ['Secretaria', [['estudos','Trabalhos e atas','pasta'],['cadastros','Cadastros','pessoas']]],
+  ['Administração', [['admin','Usuários e dados','ajustes']]],
+];
+const titulos = Object.fromEntries(ptNav.flatMap(g => g[1].map(i => [i[0], i[1]])));
+titulos.admin = 'Administração';
+// cada tela tem seu próprio interruptor de menu (ids únicos para a versão que abre sem scripts)
+const layoutPt = (r, corpo) => { const m = 'menu-pt-' + r; return `<div class="portal">
+  <input type="checkbox" id="${m}" class="menu-toggle" aria-label="Abrir menu">
+  <header class="barra-pt"><label for="${m}" class="botao-menu">${ICONE('menu')}<span>Menu</span></label>
+    <span class="barra-tit">${titulos[r]}</span><span class="avatar" title="Paulo S. · Tesoureiro">PS</span></header>
+  <label for="${m}" class="veu" aria-hidden="true"></label>
+  <aside aria-label="Menu do portal">
+    <div class="gaveta-topo"><span class="avatar">PS</span><div><b>Paulo S.</b><small>Tesoureiro · Loja nº 321</small></div>
+      <label for="${m}" class="gaveta-fechar" aria-label="Fechar menu">${ICONE('fechar')}</label></div>
+    <a class="marca" href="#inicio">${ESQUADRO('marca-logo')}<span>Acácia da Serra</span></a><span class="rotulo">Portal do obreiro</span>
+    <nav class="gaveta-nav">${ptNav.map(([g,itens]) => `<span class="grupo">${g}</span>` +
+      itens.map(([k,n,ic]) => `<a href="#${k}" class="${r===k?'ativo':''}">${ICONE(ic)}<span>${n}</span></a>`).join('')).join('')}</nav>
+    <div class="gaveta-pe"><a class="sec" href="#inicio">${ICONE('voltar')}<span>Voltar ao site</span></a>
+      <a class="sec sair" href="#inicio">${ICONE('sair')}<span>Sair</span></a></div>
+  </aside>
+  <main class="pt"><div class="cab"><h2>${titulos[r]}</h2><div class="quem">Paulo S.<br>Tesoureiro</div></div>${corpo}</main></div>`; };
+
+const evLinha = (e, acao=true) => `<div class="ev"><div class="d">${e.d}<small>${e.m}</small></div>
+  <div><div class="t">${e.t}</div><div class="s">${e.s}</div></div>${acao?'<a href="#">Confirmar</a>':'<span></span>'}</div>`;
+const entr = lanc.filter(l=>l[3]==='e').reduce((s,l)=>s+l[4],0);
+const said = lanc.filter(l=>l[3]==='s').reduce((s,l)=>s+l[4],0);
+// valor em reais: "R$" menor e discreto, número em destaque
+const num = (l,v) => `<div><span class="rotulo">${l}</span><div class="v">${String(v).replace(/^(-?)R\$\s?/, '$1<span class="moeda">R$</span>')}</div></div>`;
+
+const T = {
+painel: () => `<p class="aviso">Sessão magna e eleição na segunda, 21 de dezembro. Confirme sua presença na agenda.</p>
+  <div class="numeros">${num('Saldo em caixa',real(12480.35))}${num('Beneficência',real(2318.5))}${num('Irmãos ativos','24')}${num('Mensalidades em dia','18<span class="unid">/ 24</span>')}</div>
+  <div class="duas-pt">
+    <div class="bloco"><span class="rotulo">Próximos compromissos</span>${eventos.slice(0,4).map(e=>evLinha(e)).join('')}</div>
+    <div class="bloco"><span class="rotulo">Aniversários em dezembro</span>
+      <ul class="lista">${[['05','Carlos M.'],['11','Ana, cunhada'],['19','Lucas, sobrinho']].map(a=>`<li style="grid-template-columns:40px 1fr;padding:14px 0"><span class="mudo">${a[0]}</span><span>${a[1]}</span></li>`).join('')}</ul></div>
+  </div>`,
+agenda: () => `<div class="filtros"><select class="campo"><option>Todos os tipos</option><option>Sessões</option><option>Famílias</option><option>Ações sociais</option></select>
+  <select class="campo"><option>Dezembro 2026</option><option>Janeiro 2027</option></select>
+  <button class="botao vazio">Novo evento</button></div>
+  <div class="bloco">${eventos.map(e=>evLinha(e)).join('')}</div>
+  <div class="bloco"><span class="rotulo">Cronograma da gestão</span><table>
+  ${[['Janeiro','Posse da nova administração'],['Março','Iniciação · Campanha da Páscoa'],['Junho','Campanha do Agasalho · Sessão branca'],['Agosto','Dia do Maçom · Sessão magna'],['Dezembro','Eleição · Natal Solidário']].map(m=>`<tr><td style="width:140px" class="mudo">${m[0]}</td><td>${m[1]}</td></tr>`).join('')}</table></div>`,
+caixa: () => `<div class="numeros">${num('Entradas',real(entr))}${num('Saídas',real(said))}${num('Resultado',real(entr-said))}${num('Novembro','Aberto')}</div>
+  <div class="bloco"><span class="rotulo">Novo lançamento</span><div class="form">
+    <input class="campo" type="date"><select class="campo"><option>Entrada</option><option>Saída</option></select>
+    <select class="campo">${[...new Set(lanc.map(l=>l[2]))].map(c=>`<option>${c}</option>`).join('')}</select>
+    <input class="campo" placeholder="Valor"><input class="campo" placeholder="Descrição" style="grid-column:span 2">
+    <input class="campo" type="file"><div><button class="botao">Lançar</button></div></div></div>
+  <div class="bloco"><span class="rotulo">Livro caixa — novembro</span><div class="rolagem"><table>
+    <tr><th>Data</th><th>Descrição</th><th>Categoria</th><th class="num">Valor</th><th class="num">Comprovante</th></tr>
+    ${lanc.map(l=>`<tr><td class="mudo">${l[0]}</td><td>${l[1]}</td><td class="mudo">${l[2]}</td><td class="num">${l[3]==='s'?'−':''}${real(l[4])}</td><td class="num"><a class="link" href="#">ver</a></td></tr>`).join('')}
+  </table></div><p class="nota"><button class="botao vazio">Fechar o mês</button>&nbsp;&nbsp; Após o fechamento, o balancete segue para aprovação do Venerável Mestre.</p></div>`,
+contas: () => { const s = lanc.filter(l=>l[3]==='s').sort((a,b)=>b[4]-a[4]); const max = s[0][4];
+  return `<div class="filtros"><select class="campo"><option>Novembro 2026</option><option>Outubro 2026</option></select><button class="botao vazio">Baixar PDF</button></div>
+  <div class="numeros">${num('Saldo anterior',real(10780.25))}${num('Entradas',real(entr))}${num('Saídas',real(said))}${num('Saldo final',real(10780.25+entr-said))}</div>
+  <div class="bloco barras"><span class="rotulo">Onde o recurso foi aplicado</span>
+    ${s.map(l=>`<div class="item"><span>${l[1]}</span><div class="trilho"><i style="width:${l[4]/max*100}%"></i></div><span style="text-align:right;font-variant-numeric:tabular-nums">${real(l[4])}</span></div>`).join('')}</div>
+  <div class="bloco"><span class="rotulo">Balancetes aprovados</span><div class="rolagem"><table>
+    <tr><th>Mês</th><th class="num">Entradas</th><th class="num">Saídas</th><th class="num">Saldo</th><th class="num">Aprovado em</th></tr>
+    <tr><td>Novembro</td><td class="num">${real(entr)}</td><td class="num">${real(said)}</td><td class="num">${real(10780.25+entr-said)}</td><td class="num mudo">28/11</td></tr>
+    <tr><td>Outubro</td><td class="num">${real(3510)}</td><td class="num">${real(2870.4)}</td><td class="num">${real(10780.25)}</td><td class="num mudo">30/10</td></tr>
+    <tr><td>Setembro</td><td class="num">${real(3290)}</td><td class="num">${real(3105.1)}</td><td class="num">${real(10140.65)}</td><td class="num mudo">29/09</td></tr></table></div></div>`;},
+estudos: () => { setTimeout(repoLista); return `
+  <div class="repo">
+    <div>
+      <div class="filtros" style="margin-bottom:12px">
+        <input class="campo busca" id="busca" placeholder="Buscar por título ou autor" oninput="repo.busca=this.value;repoLista()">
+        <select class="campo" id="pastas" aria-label="Pasta" onchange="repo.pasta=this.value;repoLista()"></select>
+        <select class="campo" id="graus" aria-label="Grau" onchange="repo.grau=this.value;repoLista()"></select>
+        <button class="botao vazio" onclick="document.getElementById('envio').classList.toggle('aberto')">Enviar arquivo</button></div>
+
+      <div id="envio" class="envio">
+        <label class="soltar" id="soltar">
+          <input type="file" accept=".pdf,.doc,.docx" hidden onchange="repoArquivo(this.files[0])">
+          <span id="soltar-txt">Arraste o arquivo aqui ou <u>escolha no computador</u><br><small class="mudo">PDF ou Word · até 25 MB</small></span>
+        </label>
+        <div class="form" style="margin-top:20px">
+          <input class="campo" id="f-titulo" placeholder="Título do trabalho" style="grid-column:span 2">
+          <input class="campo" id="f-autor" placeholder="Autor" value="Paulo S.">
+          <select class="campo" id="f-pasta">${PASTAS.map(p=>`<option>${p}</option>`).join('')}</select>
+          <select class="campo" id="f-grau">${GRAUS.map(g=>`<option>${g}</option>`).join('')}</select>
+          <div><button class="botao" onclick="repoEnviar()">Publicar</button></div>
+        </div>
+        <p class="nota">O grau define quem pode ver: um trabalho de Mestre não aparece para Aprendizes e Companheiros.</p>
+      </div>
+
+      <div class="rolagem"><table class="arquivos"><thead><tr><th>Arquivo</th><th>Grau</th><th class="num">Tamanho</th><th class="num"></th></tr></thead><tbody id="lista"></tbody></table></div>
+      <p class="nota" id="contagem"></p>
+    </div>
+  </div>`; },
+servicos: () => `<div class="filtros"><input class="campo busca" placeholder="O que você procura?">
+  <select class="campo"><option>Todas as áreas</option><option>Saúde</option><option>Construção</option><option>Jurídico</option></select>
+  <button class="botao vazio">Oferecer um serviço</button></div>
+  <div class="grade">${servicos.map(s=>`<div class="item"><span class="rotulo">${s[1]}</span><h3>${s[0]}</h3><p>${s[2]}</p><a class="link" href="#">Contato</a></div>`).join('')}</div>`,
+cadastros: () => `<div class="filtros"><select class="campo"><option>Irmãos</option><option>Cunhadas</option><option>Sobrinhos</option><option>Gestões</option></select>
+  <input class="campo busca" placeholder="Buscar"><button class="botao vazio">Novo cadastro</button></div>
+  <div class="rolagem"><table><tr><th>Nome</th><th>Grau</th><th>Cargo</th><th class="num"></th></tr>
+  ${irmaos.map(i=>`<tr><td>${i[0]}</td><td class="mudo">${i[1]}</td><td class="mudo">${i[2]}</td><td class="num"><a class="link" href="#">editar</a></td></tr>`).join('')}</table></div>`,
+admin: () => `<div class="duas-pt">
+  <div class="bloco"><span class="rotulo">Usuários</span><table><tr><th>Nome</th><th>Acesso</th><th class="num">Último acesso</th></tr>
+  ${[['Antônio R.','Venerável Mestre','hoje'],['Paulo S.','Tesoureiro','hoje'],['Jorge L.','Secretário','ontem'],['Ana','Cunhada','há 5 dias']].map(u=>`<tr><td>${u[0]}</td><td class="mudo">${u[1]}</td><td class="num mudo">${u[2]}</td></tr>`).join('')}</table>
+  <p class="nota"><button class="botao vazio">Convidar por e-mail</button></p></div>
+  <div class="bloco"><span class="rotulo">Dados da Loja</span><div class="form" style="grid-template-columns:1fr">
+  <input class="campo" placeholder="Número da Loja" value="321"><input class="campo" placeholder="Endereço do templo" value="Rua Felisbino Monteiro, 49"><input class="campo" placeholder="Dia e horário das sessões" value="Segundas-feiras, às 20h"><input class="campo" placeholder="E-mail de contato"><div><button class="botao">Salvar</button></div></div></div></div>`,
+};
+
+const login = () => `<div class="entrada">
+  <div class="entrada-marca">${LOGO('logo-entrada')}<p>A∴R∴L∴S∴ Acácia da Serra nº 321<br>Oriente de Sobradinho, RS</p></div>
+  <div class="entrada-form"><a class="voltar" href="#inicio">← Voltar ao site</a>
+    <div class="caixa"><span class="rotulo">Portal do obreiro</span><h2>Entrar</h2>
+      <div class="form">
+        <input class="campo" type="email" placeholder="E-mail" autocomplete="username">
+        <input class="campo" type="password" placeholder="Senha" autocomplete="current-password">
+        <a class="botao" href="#painel">Entrar</a>
+      </div>
+      <p class="nota">Acesso por convite da Secretaria. Esqueceu a senha? Fale com o Secretário.</p>
+    </div></div></div>`;
+
+function render(){
+  // ?so=<seção> mostra só uma seção do site público (para gerar o PDF de aprovação)
+  const so = new URLSearchParams(location.search).get('so');
+  if (so) {
+    document.getElementById('app').innerHTML = sitePublico();
+    document.body.classList.add('modo-so');
+    document.querySelectorAll('main > section').forEach(sec => { if (sec.id !== so) sec.remove(); });
+    if (so !== 'contato') document.querySelector('footer.pub').remove();
+    if (so !== 'inicio') document.getElementById('topo').classList.add('rolado');
+    else observarPublico();
+    return;
+  }
+  const r = location.hash.slice(1) || 'inicio';
+  const app = document.getElementById('app');
+  if (SECOES.includes(r)) {
+    const novo = !document.getElementById('topo');
+    if (novo) { app.innerHTML = sitePublico(); observarPublico(); }
+    menuPub(false);
+    const el = document.getElementById(r);
+    if (el) el.scrollIntoView({behavior: novo ? 'instant' : 'smooth'});
+    return;
+  }
+  window.onscroll = null;
+  if (r === 'login') app.innerHTML = login();
+  else if (T[r]) app.innerHTML = layoutPt(r, T[r]());
+  else { location.hash = 'inicio'; return; }
+  scrollTo(0,0);
+}
+// com scripts, a página é redesenhada (o conteúdo acima é a versão que abre sem scripts)
+document.getElementById('app').innerHTML = '';
+addEventListener('hashchange', render); render();
+</script>
+</body>
+</html>
