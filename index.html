@@ -324,6 +324,35 @@ body.modo-so main > section#contato{min-height:calc(100vh - 96px)}
 .estatica{display:none}
 .estatica:target{display:block}
 #app:has(.estatica:target) > .publico{display:none}
+/* formulário de cadastro: painel que entra pela direita (tela cheia no celular) */
+.gaveta-form{position:fixed;inset:0;z-index:70}
+.gf-fundo{position:absolute;inset:0;background:rgba(30,10,12,.42);opacity:0;transition:opacity .25s}
+.gf-painel{position:absolute;top:0;right:0;bottom:0;width:min(520px,100%);background:var(--papel);display:flex;flex-direction:column;
+  transform:translateX(102%);transition:transform .28s cubic-bezier(.2,.7,.2,1);box-shadow:-8px 0 32px rgba(30,10,12,.18)}
+.gaveta-form.aberto .gf-fundo{opacity:1}
+.gaveta-form.aberto .gf-painel{transform:none}
+.gf-topo{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:28px 32px 20px;border-bottom:1px solid var(--linha)}
+.gf-topo h3{font-size:34px;margin-top:8px}
+.gf-topo .gaveta-fechar{background:none;border:0;color:var(--mudo);margin:-6px -10px 0 0}
+.gf-corpo{flex:1;overflow-y:auto;padding:12px 32px 28px;display:grid;gap:6px;align-content:start}
+.campo-rot{display:block;padding-top:14px}
+.campo-rot .rotulo{display:block;margin-bottom:2px}
+.form-2{display:grid;grid-template-columns:1fr 1fr;gap:0 24px}
+.gf-pe{display:flex;align-items:center;gap:12px;justify-content:flex-end;padding:18px 32px calc(18px + env(safe-area-inset-bottom));border-top:1px solid var(--linha);background:var(--branco)}
+.gf-pe .excluir{margin-right:auto;background:none;border:0;border-bottom:1px solid var(--linha);color:var(--rubro);font:400 13px var(--sans);cursor:pointer;padding:0 0 3px}
+input.campo[type=date]{min-height:47px}
+.toast{position:fixed;left:50%;bottom:28px;z-index:80;transform:translate(-50%,16px);opacity:0;transition:all .25s;
+  background:var(--tinta);color:var(--papel);font:400 13px var(--sans);letter-spacing:.04em;padding:12px 20px}
+.toast.ver{opacity:1;transform:translate(-50%,0)}
+@media(max-width:600px){
+  .gf-topo{padding:20px 20px 16px}
+  .gf-topo h3{font-size:28px}
+  .gf-corpo{padding:4px 20px 24px}
+  .form-2{grid-template-columns:1fr}
+  .gf-pe{padding:14px 20px calc(14px + env(safe-area-inset-bottom))}
+  .gf-pe .botao{flex:1}
+  .cad-tabela .col-3{display:none}
+}
 /* ajustes para celular no portal */
 @media(max-width:640px){
   .filtros{gap:16px}
@@ -774,10 +803,31 @@ body:has(.menu-toggle:checked) .aviso-teste{display:none}
     <div class="gaveta-pe"><a class="sec" href="#inicio"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6 4 12l6 6M4 12h16"></path></svg><span>Voltar ao site</span></a>
       <a class="sec sair" href="#inicio"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h5v16h-5M10 8l-4 4 4 4M6 12h10"></path></svg><span>Sair</span></a></div>
   </aside>
-  <main class="pt"><div class="cab"><h2>Cadastros</h2><div class="quem">Paulo S.<br>Tesoureiro</div></div><div class="filtros"><select class="campo"><option>Irmãos</option><option>Cunhadas</option><option>Sobrinhos</option><option>Gestões</option></select>
-  <input class="campo busca" placeholder="Buscar"><button class="botao vazio">Novo cadastro</button></div>
-  <div class="rolagem"><table><tbody><tr><th>Nome</th><th>Grau</th><th>Cargo</th><th class="num"></th></tr>
-  <tr><td>Antônio R.</td><td class="mudo">Mestre</td><td class="mudo">Venerável Mestre</td><td class="num"><a class="link" href="#">editar</a></td></tr><tr><td>Carlos M.</td><td class="mudo">Mestre</td><td class="mudo">1º Vigilante</td><td class="num"><a class="link" href="#">editar</a></td></tr><tr><td>Eduardo F.</td><td class="mudo">Mestre</td><td class="mudo">2º Vigilante</td><td class="num"><a class="link" href="#">editar</a></td></tr><tr><td>Jorge L.</td><td class="mudo">Mestre</td><td class="mudo">Secretário</td><td class="num"><a class="link" href="#">editar</a></td></tr><tr><td>Paulo S.</td><td class="mudo">Mestre</td><td class="mudo">Tesoureiro</td><td class="num"><a class="link" href="#">editar</a></td></tr><tr><td>Ricardo T.</td><td class="mudo">Companheiro</td><td class="mudo">—</td><td class="num"><a class="link" href="#">editar</a></td></tr><tr><td>Mateus B.</td><td class="mudo">Aprendiz</td><td class="mudo">—</td><td class="num"><a class="link" href="#">editar</a></td></tr></tbody></table></div></main></div></div><div class="estatica" id="admin"><div class="portal">
+  <main class="pt"><div class="cab"><h2>Cadastros</h2><div class="quem">Paulo S.<br>Tesoureiro</div></div><div class="filtros">
+    <select class="campo" aria-label="Tipo de cadastro" onchange="cadEstado.tipo=this.value;cadLista()">
+      <option value="irmaos" selected="">Irmãos</option>
+      <option value="cunhadas">Cunhadas</option>
+      <option value="sobrinhos">Sobrinhos</option></select>
+    <input class="campo busca" placeholder="Buscar" value="" oninput="cadEstado.busca=this.value;cadLista()">
+    <button class="botao vazio" onclick="cadAbrir()">Novo cadastro</button></div>
+  <div class="rolagem"><table class="cad-tabela"><thead><tr id="cad-cab"><th>Nome</th><th>Grau</th><th class="col-3">Cargo</th><th class="num"></th></tr></thead>
+    <tbody id="cad-lista"><tr><td>Antônio R.</td>
+      <td class="mudo">Mestre</td><td class="mudo col-3">Venerável Mestre</td>
+      <td class="num"><a class="link" href="javascript:void 0" onclick="cadAbrir(0)">editar</a></td></tr><tr><td>Carlos M.</td>
+      <td class="mudo">Mestre</td><td class="mudo col-3">1º Vigilante</td>
+      <td class="num"><a class="link" href="javascript:void 0" onclick="cadAbrir(1)">editar</a></td></tr><tr><td>Eduardo F.</td>
+      <td class="mudo">Mestre</td><td class="mudo col-3">2º Vigilante</td>
+      <td class="num"><a class="link" href="javascript:void 0" onclick="cadAbrir(2)">editar</a></td></tr><tr><td>Jorge L.</td>
+      <td class="mudo">Mestre</td><td class="mudo col-3">Secretário</td>
+      <td class="num"><a class="link" href="javascript:void 0" onclick="cadAbrir(3)">editar</a></td></tr><tr><td>Paulo S.</td>
+      <td class="mudo">Mestre</td><td class="mudo col-3">Tesoureiro</td>
+      <td class="num"><a class="link" href="javascript:void 0" onclick="cadAbrir(4)">editar</a></td></tr><tr><td>Ricardo T.</td>
+      <td class="mudo">Companheiro</td><td class="mudo col-3">—</td>
+      <td class="num"><a class="link" href="javascript:void 0" onclick="cadAbrir(5)">editar</a></td></tr><tr><td>Mateus B.</td>
+      <td class="mudo">Aprendiz</td><td class="mudo col-3">—</td>
+      <td class="num"><a class="link" href="javascript:void 0" onclick="cadAbrir(6)">editar</a></td></tr></tbody></table></div>
+  <p class="nota" id="cad-contagem">7 cadastros</p>
+  <p class="nota">Nesta versão de teste, os cadastros ficam guardados só neste navegador.</p></main></div></div><div class="estatica" id="admin"><div class="portal">
   <input type="checkbox" id="menu-pt-admin" class="menu-toggle" aria-label="Abrir menu">
   <header class="barra-pt"><label for="menu-pt-admin" class="botao-menu"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg><span>Menu</span></label>
     <span class="barra-tit">Administração</span><span class="avatar" title="Paulo S. · Tesoureiro">PS</span></header>
@@ -1074,15 +1124,114 @@ const servicos = [
   ['Fisioterapia e pilates','Saúde','Márcia, cunhada'],
   ['Mecânica automotiva','Automotivo','Jorge L.'],
 ];
-const irmaos = [
-  ['Antônio R.','Mestre','Venerável Mestre'],
-  ['Carlos M.','Mestre','1º Vigilante'],
-  ['Eduardo F.','Mestre','2º Vigilante'],
-  ['Jorge L.','Mestre','Secretário'],
-  ['Paulo S.','Mestre','Tesoureiro'],
-  ['Ricardo T.','Companheiro','—'],
-  ['Mateus B.','Aprendiz','—'],
-];
+// ---------- Cadastros (no site real: tabelas perfis e familiares do Supabase) ----------
+const CARGOS = ['—','Venerável Mestre','1º Vigilante','2º Vigilante','Orador','Secretário','Tesoureiro','Chanceler',
+  'Mestre de Cerimônias','Hospitaleiro','Guarda do Templo','Cobridor','Experto','Arquiteto','Bibliotecário','Mestre de Banquetes'];
+const SITUACOES = ['Ativo','Licenciado','Irregular','Emérito','Inativo'];
+const CAD_PADRAO = {
+  irmaos: [
+    {nome:'Antônio R.',grau:'Mestre',cargo:'Venerável Mestre',cim:'',situacao:'Ativo',nasc:'1968-03-14',iniciacao:'1998-05-11',tel:'',email:'',profissao:''},
+    {nome:'Carlos M.',grau:'Mestre',cargo:'1º Vigilante',cim:'',situacao:'Ativo',nasc:'1975-12-05',iniciacao:'2006-08-21',tel:'',email:'',profissao:'Advogado'},
+    {nome:'Eduardo F.',grau:'Mestre',cargo:'2º Vigilante',cim:'',situacao:'Ativo',nasc:'',iniciacao:'',tel:'',email:'',profissao:''},
+    {nome:'Jorge L.',grau:'Mestre',cargo:'Secretário',cim:'',situacao:'Ativo',nasc:'',iniciacao:'',tel:'',email:'',profissao:'Mecânico'},
+    {nome:'Paulo S.',grau:'Mestre',cargo:'Tesoureiro',cim:'',situacao:'Ativo',nasc:'',iniciacao:'',tel:'',email:'',profissao:'Contador'},
+    {nome:'Ricardo T.',grau:'Companheiro',cargo:'—',cim:'',situacao:'Ativo',nasc:'',iniciacao:'',tel:'',email:'',profissao:''},
+    {nome:'Mateus B.',grau:'Aprendiz',cargo:'—',cim:'',situacao:'Ativo',nasc:'',iniciacao:'2025-12-22',tel:'',email:'',profissao:''},
+  ],
+  cunhadas: [
+    {nome:'Ana',irmao:'Carlos M.',nasc:'1978-12-11',tel:'',email:''},
+    {nome:'Márcia',irmao:'Paulo S.',nasc:'',tel:'',email:''},
+  ],
+  sobrinhos: [
+    {nome:'Lucas',irmao:'Carlos M.',parentesco:'Sobrinho',nasc:'2012-12-19'},
+  ],
+};
+// No protótipo, o que for cadastrado fica guardado só neste navegador (para testar).
+let cad;
+try { cad = JSON.parse(localStorage.getItem('acacia-cadastros')) || null; } catch(e) { cad = null; }
+if (!cad || !cad.irmaos) cad = JSON.parse(JSON.stringify(CAD_PADRAO));
+const cadGuardar = () => { try { localStorage.setItem('acacia-cadastros', JSON.stringify(cad)); } catch(e) {} };
+const irmaos = cad.irmaos.map(i => [i.nome, i.grau, i.cargo]);
+const cadEstado = {tipo:'irmaos', busca:''};
+const TIPOS_CAD = {irmaos:'Irmão', cunhadas:'Cunhada', sobrinhos:'Sobrinho(a)'};
+const dataBR = d => d ? d.split('-').reverse().join('/') : '—';
+const aniver = d => d ? d.slice(8,10) + '/' + d.slice(5,7) : '—';
+
+function cadLista(){
+  const corpo = document.getElementById('cad-lista'); if (!corpo) return;
+  const t = cadEstado.tipo, q = cadEstado.busca.toLowerCase();
+  const itens = cad[t].map((x,i)=>[x,i]).filter(([x]) => !q || JSON.stringify(x).toLowerCase().includes(q));
+  const cab = t === 'irmaos' ? ['Nome','Grau','Cargo'] : t === 'cunhadas' ? ['Nome','Irmão','Aniversário'] : ['Nome','Irmão','Aniversário'];
+  document.getElementById('cad-cab').innerHTML = cab.map((c,k)=>`<th${k===2?' class="col-3"':''}>${c}</th>`).join('') + '<th class="num"></th>';
+  corpo.innerHTML = itens.map(([x,i]) => {
+    const c2 = t === 'irmaos' ? x.grau : x.irmao, c3 = t === 'irmaos' ? x.cargo : aniver(x.nasc);
+    return `<tr><td>${esc(x.nome)}${t==='irmaos' && x.situacao && x.situacao!=='Ativo' ? ` <span class="mudo">· ${x.situacao}</span>` : ''}</td>
+      <td class="mudo">${esc(c2||'—')}</td><td class="mudo col-3">${esc(c3||'—')}</td>
+      <td class="num"><a class="link" href="javascript:void 0" onclick="cadAbrir(${i})">editar</a></td></tr>`;
+  }).join('') || `<tr><td colspan="4" class="mudo" style="padding:40px 0">Nenhum cadastro encontrado.</td></tr>`;
+  document.getElementById('cad-contagem').textContent = `${itens.length} ${itens.length===1?'cadastro':'cadastros'}`;
+}
+
+const campo = (id, rot, val='', tipo='text', extra='') =>
+  `<label class="campo-rot"><span class="rotulo">${rot}</span><input class="campo" id="${id}" type="${tipo}" value="${esc(val||'')}" ${extra}></label>`;
+const escolha = (id, rot, ops, val) =>
+  `<label class="campo-rot"><span class="rotulo">${rot}</span><select class="campo" id="${id}">${ops.map(o=>`<option${o===val?' selected':''}>${o}</option>`).join('')}</select></label>`;
+
+function cadAbrir(i){
+  const t = cadEstado.tipo, novo = i === undefined, x = novo ? {} : cad[t][i];
+  const nomesIrmaos = cad.irmaos.map(r => r.nome);
+  let campos;
+  if (t === 'irmaos') campos =
+    campo('c-nome','Nome completo',x.nome,'text','required autocomplete="off"') +
+    `<div class="form-2">${escolha('c-grau','Grau',GRAUS,x.grau||'Aprendiz')}${escolha('c-cargo','Cargo',CARGOS,x.cargo||'—')}</div>` +
+    `<div class="form-2">${campo('c-cim','CIM',x.cim,'text','inputmode="numeric"')}${escolha('c-situacao','Situação',SITUACOES,x.situacao||'Ativo')}</div>` +
+    `<div class="form-2">${campo('c-nasc','Nascimento',x.nasc,'date')}${campo('c-iniciacao','Iniciação',x.iniciacao,'date')}</div>` +
+    `<div class="form-2">${campo('c-tel','Telefone / WhatsApp',x.tel,'tel')}${campo('c-email','E-mail',x.email,'email')}</div>` +
+    campo('c-profissao','Profissão',x.profissao);
+  else campos =
+    campo('c-nome','Nome completo',x.nome,'text','required autocomplete="off"') +
+    `<div class="form-2">${escolha('c-irmao','Irmão',nomesIrmaos,x.irmao||nomesIrmaos[0])}` +
+      (t === 'sobrinhos' ? escolha('c-parentesco','Parentesco',['Sobrinho','Sobrinha'],x.parentesco||'Sobrinho') : campo('c-nasc','Nascimento',x.nasc,'date')) + `</div>` +
+    (t === 'sobrinhos' ? campo('c-nasc','Nascimento',x.nasc,'date')
+      : `<div class="form-2">${campo('c-tel','Telefone / WhatsApp',x.tel,'tel')}${campo('c-email','E-mail',x.email,'email')}</div>`);
+  const p = document.createElement('div'); p.className = 'gaveta-form'; p.id = 'cad-form';
+  p.innerHTML = `<div class="gf-fundo" onclick="cadFechar()"></div>
+    <form class="gf-painel" onsubmit="event.preventDefault();cadSalvar(${novo?'':i})">
+      <div class="gf-topo"><div><span class="rotulo">${novo?'Novo cadastro':'Editar cadastro'}</span><h3>${TIPOS_CAD[t]}</h3></div>
+        <button type="button" class="gaveta-fechar" onclick="cadFechar()" aria-label="Fechar">${ICONE('fechar')}</button></div>
+      <div class="gf-corpo">${campos}</div>
+      <div class="gf-pe">${novo?'':`<button type="button" class="link excluir" onclick="cadExcluir(${i})">Excluir</button>`}
+        <button type="button" class="botao vazio" onclick="cadFechar()">Cancelar</button><button type="submit" class="botao">Salvar</button></div>
+    </form>`;
+  document.body.appendChild(p); document.body.style.overflow = 'hidden';
+  requestAnimationFrame(() => { p.classList.add('aberto'); setTimeout(() => document.getElementById('c-nome').focus(), 250); });
+}
+function cadFechar(){
+  const p = document.getElementById('cad-form'); if (!p) return;
+  p.classList.remove('aberto'); document.body.style.overflow = '';
+  setTimeout(() => p.remove(), 250);
+}
+function cadSalvar(i){
+  const v = id => (document.getElementById(id)?.value || '').trim();
+  const nome = v('c-nome'); if (!nome) { document.getElementById('c-nome').focus(); return; }
+  const t = cadEstado.tipo;
+  const reg = t === 'irmaos'
+    ? {nome, grau:v('c-grau'), cargo:v('c-cargo'), cim:v('c-cim'), situacao:v('c-situacao'), nasc:v('c-nasc'), iniciacao:v('c-iniciacao'), tel:v('c-tel'), email:v('c-email'), profissao:v('c-profissao')}
+    : t === 'cunhadas' ? {nome, irmao:v('c-irmao'), nasc:v('c-nasc'), tel:v('c-tel'), email:v('c-email')}
+    : {nome, irmao:v('c-irmao'), parentesco:v('c-parentesco'), nasc:v('c-nasc')};
+  if (i === undefined) cad[t].push(reg); else cad[t][i] = reg;
+  cad[t].sort((a,b) => a.nome.localeCompare(b.nome, 'pt-BR'));
+  cadGuardar(); cadFechar(); cadLista(); aviso(i === undefined ? 'Cadastro salvo' : 'Alterações salvas');
+}
+function cadExcluir(i){
+  const t = cadEstado.tipo;
+  if (!confirm(`Excluir o cadastro de ${cad[t][i].nome}?`)) return;
+  cad[t].splice(i,1); cadGuardar(); cadFechar(); cadLista(); aviso('Cadastro excluído');
+}
+function aviso(txt){
+  const a = document.createElement('div'); a.className = 'toast'; a.textContent = txt; document.body.appendChild(a);
+  requestAnimationFrame(() => a.classList.add('ver')); setTimeout(() => { a.classList.remove('ver'); setTimeout(() => a.remove(), 300); }, 2200);
+}
 const real = v => v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 
 // ---------- site público: página única, rolável ----------
@@ -1293,10 +1442,17 @@ servicos: () => `<div class="filtros"><input class="campo busca" placeholder="O 
   <select class="campo"><option>Todas as áreas</option><option>Saúde</option><option>Construção</option><option>Jurídico</option></select>
   <button class="botao vazio">Oferecer um serviço</button></div>
   <div class="grade">${servicos.map(s=>`<div class="item"><span class="rotulo">${s[1]}</span><h3>${s[0]}</h3><p>${s[2]}</p><a class="link" href="#">Contato</a></div>`).join('')}</div>`,
-cadastros: () => `<div class="filtros"><select class="campo"><option>Irmãos</option><option>Cunhadas</option><option>Sobrinhos</option><option>Gestões</option></select>
-  <input class="campo busca" placeholder="Buscar"><button class="botao vazio">Novo cadastro</button></div>
-  <div class="rolagem"><table><tr><th>Nome</th><th>Grau</th><th>Cargo</th><th class="num"></th></tr>
-  ${irmaos.map(i=>`<tr><td>${i[0]}</td><td class="mudo">${i[1]}</td><td class="mudo">${i[2]}</td><td class="num"><a class="link" href="#">editar</a></td></tr>`).join('')}</table></div>`,
+cadastros: () => { setTimeout(cadLista); return `<div class="filtros">
+    <select class="campo" aria-label="Tipo de cadastro" onchange="cadEstado.tipo=this.value;cadLista()">
+      <option value="irmaos"${cadEstado.tipo==='irmaos'?' selected':''}>Irmãos</option>
+      <option value="cunhadas"${cadEstado.tipo==='cunhadas'?' selected':''}>Cunhadas</option>
+      <option value="sobrinhos"${cadEstado.tipo==='sobrinhos'?' selected':''}>Sobrinhos</option></select>
+    <input class="campo busca" placeholder="Buscar" value="${esc(cadEstado.busca)}" oninput="cadEstado.busca=this.value;cadLista()">
+    <button class="botao vazio" onclick="cadAbrir()">Novo cadastro</button></div>
+  <div class="rolagem"><table class="cad-tabela"><thead><tr id="cad-cab"><th>Nome</th><th>Grau</th><th class="col-3">Cargo</th><th class="num"></th></tr></thead>
+    <tbody id="cad-lista">${cad.irmaos.map(i=>`<tr><td>${esc(i.nome)}</td><td class="mudo">${i.grau}</td><td class="mudo col-3">${i.cargo}</td><td class="num"><a class="link" href="#">editar</a></td></tr>`).join('')}</tbody></table></div>
+  <p class="nota" id="cad-contagem"></p>
+  <p class="nota">Nesta versão de teste, os cadastros ficam guardados só neste navegador.</p>`; },
 admin: () => `<div class="duas-pt">
   <div class="bloco"><span class="rotulo">Usuários</span><table><tr><th>Nome</th><th>Acesso</th><th class="num">Último acesso</th></tr>
   ${[['Antônio R.','Venerável Mestre','hoje'],['Paulo S.','Tesoureiro','hoje'],['Jorge L.','Secretário','ontem'],['Ana','Cunhada','há 5 dias']].map(u=>`<tr><td>${u[0]}</td><td class="mudo">${u[1]}</td><td class="num mudo">${u[2]}</td></tr>`).join('')}</table>
