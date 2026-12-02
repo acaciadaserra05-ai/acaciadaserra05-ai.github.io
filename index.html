@@ -1955,6 +1955,8 @@ async function primeiroAcesso(ev){
 
 
 // ---------- Automações (e-mails automáticos) ----------
+// nome da função no Supabase (Edge Functions)
+const FUNCAO_AUTOMACOES = 'clever-service';
 const DIAS = ['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
 const PARA = {irmaos:'Todos os irmãos', irmaos_cunhadas:'Irmãos e cunhadas', administracao:'Só a administração'};
 const AUTO_PADRAO = [
@@ -1967,7 +1969,7 @@ let autos = lerLocal('acacia-automacoes') || AUTO_PADRAO.map(a => ({...a}));
 let autoLog = [];
 const SEMANAL = ['resumo_semanal'];
 async function chamarFuncao(corpo){
-  const r = await sb.functions.invoke('automacoes', {body: corpo});
+  const r = await sb.functions.invoke(FUNCAO_AUTOMACOES, {body: corpo});
   if (r.error) { let m = r.error.message; try { m = (await r.error.context.json()).erro || m; } catch(e) {} throw new Error(m); }
   return r.data;
 }
