@@ -299,9 +299,20 @@ select.campo{appearance:none;background-image:linear-gradient(45deg,transparent 
 .visor-acoes{display:flex;gap:28px}
 .visor-corpo{flex:1;overflow:auto;background:var(--branco)}
 .visor-corpo iframe{width:100%;height:100%;border:0;display:block}
+.paginas{max-width:860px;margin:0 auto;padding:24px 16px 8px;display:grid;gap:16px}
+.pagina-pdf{width:100%;height:auto;display:block;background:#fff;box-shadow:0 1px 0 var(--linha),0 2px 12px rgba(36,26,26,.08)}
+.pdf-info{text-align:center;font-size:12px;padding:8px 0 32px}
+.visor-corpo{-webkit-overflow-scrolling:touch}
 .folha{max-width:680px;margin:48px auto;padding:64px 72px;background:#fff;color:#1a1a1a;font:400 15px/1.8 Georgia,serif;box-shadow:0 0 0 1px var(--linha)}
 .folha h1,.folha h2{font-family:var(--serif)}
-@media(max-width:640px){.visor-topo{padding:16px 20px;flex-direction:column;align-items:flex-start}.folha{margin:0;padding:32px 24px}}
+@media(max-width:640px){
+  .visor-topo{padding:calc(12px + env(safe-area-inset-top)) 16px 12px;align-items:center;gap:12px}
+  .visor-topo > div:first-child{min-width:0}
+  .visor-tit{font-size:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .visor-acoes{gap:16px;flex-shrink:0}
+  .paginas{padding:12px 8px 4px;gap:10px}
+  .folha{margin:0;padding:28px 20px;font-size:16px}
+}
 /* templo */
 .templo{background:var(--papel)}
 .templo-foto{height:clamp(280px,56vw,620px);background:
@@ -365,6 +376,17 @@ button.botao[disabled]{opacity:.6;cursor:wait}
 .ver-senha{position:absolute;right:0;top:50%;transform:translateY(-50%);background:none;border:0;padding:10px 4px 10px 10px;color:var(--mudo);cursor:pointer;display:grid;place-items:center;-webkit-tap-highlight-color:transparent}
 .ver-senha:hover,.ver-senha[aria-pressed="true"]{color:var(--rubro)}
 .ver-senha .ico{width:20px;height:20px}
+/* caixas de marcar e detalhes de eventos/serviços */
+.marcar{display:flex;align-items:center;gap:12px;padding:16px 0 0;font-size:15px;cursor:pointer}
+.marcar input{width:18px;height:18px;accent-color:var(--rubro);margin:0}
+textarea.campo{min-height:84px}
+.ev .marcas{color:var(--rubro)}
+.ev > a{white-space:nowrap}
+.sv-desc{margin-top:8px}
+.sv-desconto{margin-top:6px;color:var(--rubro)!important}
+.sv-acoes{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:16px}
+.sv-acoes .link{margin-top:0}
+.grade .item a{margin-top:0}
 /* ajustes para celular no portal */
 @media(max-width:640px){
   .filtros{gap:16px}
@@ -508,7 +530,7 @@ body:has(.menu-toggle:checked) .aviso-teste{display:none}
           <li><span class="rotulo">Dezembro</span><span class="t">Natal Solidário</span><span class="mudo">Cestas básicas</span></li>
           <li><span class="rotulo">Mensal</span><span class="t">Lar de Idosos</span><span class="mudo">Doações</span></li>
           <li><span class="rotulo">Inverno</span><span class="t">Campanha do Agasalho</span><span class="mudo">Roupas e cobertores</span></li></ul>
-        <div class="destaque"><span class="rotulo">Próximo encontro aberto</span>
+        <div class="destaque" id="destaque-evento"><span class="rotulo">Próximo encontro aberto</span>
           <h3>Natal Solidário</h3>
           <p class="mudo">13 de dezembro, às 9h. Arrecadação e entrega de cestas a famílias de Sobradinho.</p></div>
       </div>
@@ -590,14 +612,18 @@ body:has(.menu-toggle:checked) .aviso-teste{display:none}
     <div class="gaveta-pe"><a class="sec" href="#inicio"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6 4 12l6 6M4 12h16"></path></svg><span>Voltar ao site</span></a>
       <a class="sec sair" href="#inicio" onclick="sair();return false"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h5v16h-5M10 8l-4 4 4 4M6 12h10"></path></svg><span>Sair</span></a></div>
   </aside>
-  <main class="pt"><div class="cab"><h2>Painel</h2><div class="quem">Paulo S.<br>Tesoureiro</div></div><p class="aviso">Sessão magna e eleição na segunda, 21 de dezembro. Confirme sua presença na agenda.</p>
+  <main class="pt"><div class="cab"><h2>Painel</h2><div class="quem">Paulo S.<br>Tesoureiro</div></div><p class="aviso" id="painel-aviso">Sessão magna e eleição: segunda, 21 de dezembro, às 20h. Confirme sua presença na agenda.</p>
   <div class="numeros"><div><span class="rotulo">Saldo em caixa</span><div class="v"><span class="moeda">R$</span>12.480,35</div></div><div><span class="rotulo">Beneficência</span><div class="v"><span class="moeda">R$</span>2.318,50</div></div><div><span class="rotulo">Irmãos ativos</span><div class="v">24</div></div><div><span class="rotulo">Mensalidades em dia</span><div class="v">18<span class="unid">/ 24</span></div></div></div>
   <div class="duas-pt">
-    <div class="bloco"><span class="rotulo">Próximos compromissos</span><div class="ev"><div class="d">07<small>Dez</small></div>
-  <div><div class="t">Sessão ordinária</div><div class="s">Segunda, 20h · Templo</div></div><a href="#">Confirmar</a></div><div class="ev"><div class="d">13<small>Dez</small></div>
-  <div><div class="t">Natal Solidário</div><div class="s">Domingo, 9h · Entrega de cestas</div></div><a href="#">Confirmar</a></div><div class="ev"><div class="d">14<small>Dez</small></div>
-  <div><div class="t">Sessão de instrução</div><div class="s">Segunda, 20h · Templo</div></div><a href="#">Confirmar</a></div><div class="ev"><div class="d">21<small>Dez</small></div>
-  <div><div class="t">Sessão magna e eleição</div><div class="s">Segunda, 20h · Templo</div></div><a href="#">Confirmar</a></div></div>
+    <div class="bloco"><span class="rotulo">Próximos compromissos</span><div id="painel-eventos"><div class="ev"><div class="d">07<small>Dez</small></div>
+    <div><div class="t">Sessão ordinária</div><div class="s">Segunda, 20h · Templo</div></div>
+    <span></span></div><div class="ev"><div class="d">13<small>Dez</small></div>
+    <div><div class="t">Natal Solidário</div><div class="s">Domingo, 09h · Entrega de cestas · <span class="marcas">público · famílias</span></div></div>
+    <span></span></div><div class="ev"><div class="d">14<small>Dez</small></div>
+    <div><div class="t">Sessão de instrução</div><div class="s">Segunda, 20h · Templo</div></div>
+    <span></span></div><div class="ev"><div class="d">21<small>Dez</small></div>
+    <div><div class="t">Sessão magna e eleição</div><div class="s">Segunda, 20h · Templo</div></div>
+    <span></span></div></div></div>
     <div class="bloco"><span class="rotulo">Aniversários em dezembro</span>
       <ul class="lista"><li style="grid-template-columns:40px 1fr;padding:14px 0"><span class="mudo">05</span><span>Carlos M.</span></li><li style="grid-template-columns:40px 1fr;padding:14px 0"><span class="mudo">11</span><span>Ana, cunhada</span></li><li style="grid-template-columns:40px 1fr;padding:14px 0"><span class="mudo">19</span><span>Lucas, sobrinho</span></li></ul></div>
   </div></main></div></div><div class="estatica" id="agenda"><div class="portal">
@@ -623,15 +649,24 @@ body:has(.menu-toggle:checked) .aviso-teste{display:none}
     <div class="gaveta-pe"><a class="sec" href="#inicio"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6 4 12l6 6M4 12h16"></path></svg><span>Voltar ao site</span></a>
       <a class="sec sair" href="#inicio" onclick="sair();return false"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h5v16h-5M10 8l-4 4 4 4M6 12h10"></path></svg><span>Sair</span></a></div>
   </aside>
-  <main class="pt"><div class="cab"><h2>Agenda</h2><div class="quem">Paulo S.<br>Tesoureiro</div></div><div class="filtros"><select class="campo"><option>Todos os tipos</option><option>Sessões</option><option>Famílias</option><option>Ações sociais</option></select>
-  <select class="campo"><option>Dezembro 2026</option><option>Janeiro 2027</option></select>
-  <button class="botao vazio">Novo evento</button></div>
-  <div class="bloco"><div class="ev"><div class="d">07<small>Dez</small></div>
-  <div><div class="t">Sessão ordinária</div><div class="s">Segunda, 20h · Templo</div></div><a href="#">Confirmar</a></div><div class="ev"><div class="d">13<small>Dez</small></div>
-  <div><div class="t">Natal Solidário</div><div class="s">Domingo, 9h · Entrega de cestas</div></div><a href="#">Confirmar</a></div><div class="ev"><div class="d">14<small>Dez</small></div>
-  <div><div class="t">Sessão de instrução</div><div class="s">Segunda, 20h · Templo</div></div><a href="#">Confirmar</a></div><div class="ev"><div class="d">21<small>Dez</small></div>
-  <div><div class="t">Sessão magna e eleição</div><div class="s">Segunda, 20h · Templo</div></div><a href="#">Confirmar</a></div><div class="ev"><div class="d">26<small>Dez</small></div>
-  <div><div class="t">Confraternização com as famílias</div><div class="s">Sábado, 20h30 · Salão de festas</div></div><a href="#">Confirmar</a></div></div>
+  <main class="pt"><div class="cab"><h2>Agenda</h2><div class="quem">Paulo S.<br>Tesoureiro</div></div><div class="filtros">
+    <select class="campo" aria-label="Tipo de evento" onchange="agEstado.grupo=this.value;evLista()">
+      <option value="">Todos os tipos</option><option value="sessoes">Sessões</option><option value="familias">Famílias e ágapes</option>
+      <option value="social">Ações sociais</option><option value="outros">Reuniões e outros</option></select>
+    <select class="campo" aria-label="Período" onchange="agEstado.periodo=this.value;evLista()">
+      <option value="proximos">Próximos eventos</option><option value="passados">Eventos passados</option><option value="todos">Todos</option></select>
+    <button class="botao vazio" id="ev-novo" onclick="evAbrir()">Novo evento</button></div>
+  <div class="bloco" id="ev-lista"><div class="ev"><div class="d">07<small>Dez</small></div>
+    <div><div class="t">Sessão ordinária</div><div class="s">Segunda, 20h · Templo</div></div>
+    <a href="javascript:void 0" onclick="evAbrir(0)">editar</a></div><div class="ev"><div class="d">13<small>Dez</small></div>
+    <div><div class="t">Natal Solidário</div><div class="s">Domingo, 09h · Entrega de cestas · <span class="marcas">público · famílias</span></div></div>
+    <a href="javascript:void 0" onclick="evAbrir(1)">editar</a></div><div class="ev"><div class="d">14<small>Dez</small></div>
+    <div><div class="t">Sessão de instrução</div><div class="s">Segunda, 20h · Templo</div></div>
+    <a href="javascript:void 0" onclick="evAbrir(2)">editar</a></div><div class="ev"><div class="d">21<small>Dez</small></div>
+    <div><div class="t">Sessão magna e eleição</div><div class="s">Segunda, 20h · Templo</div></div>
+    <a href="javascript:void 0" onclick="evAbrir(3)">editar</a></div><div class="ev"><div class="d">26<small>Dez</small></div>
+    <div><div class="t">Confraternização com as famílias</div><div class="s">Sábado, 20h30 · Salão de festas · <span class="marcas">famílias</span></div></div>
+    <a href="javascript:void 0" onclick="evAbrir(4)">editar</a></div></div>
   <div class="bloco"><span class="rotulo">Cronograma da gestão</span><table>
   <tbody><tr><td style="width:140px" class="mudo">Janeiro</td><td>Posse da nova administração</td></tr><tr><td style="width:140px" class="mudo">Março</td><td>Iniciação · Campanha da Páscoa</td></tr><tr><td style="width:140px" class="mudo">Junho</td><td>Campanha do Agasalho · Sessão branca</td></tr><tr><td style="width:140px" class="mudo">Agosto</td><td>Dia do Maçom · Sessão magna</td></tr><tr><td style="width:140px" class="mudo">Dezembro</td><td>Eleição · Natal Solidário</td></tr></tbody></table></div></main></div></div><div class="estatica" id="servicos"><div class="portal">
   <input type="checkbox" id="menu-pt-servicos" class="menu-toggle" aria-label="Abrir menu">
@@ -656,10 +691,59 @@ body:has(.menu-toggle:checked) .aviso-teste{display:none}
     <div class="gaveta-pe"><a class="sec" href="#inicio"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6 4 12l6 6M4 12h16"></path></svg><span>Voltar ao site</span></a>
       <a class="sec sair" href="#inicio" onclick="sair();return false"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h5v16h-5M10 8l-4 4 4 4M6 12h10"></path></svg><span>Sair</span></a></div>
   </aside>
-  <main class="pt"><div class="cab"><h2>Guia de serviços</h2><div class="quem">Paulo S.<br>Tesoureiro</div></div><div class="filtros"><input class="campo busca" placeholder="O que você procura?">
-  <select class="campo"><option>Todas as áreas</option><option>Saúde</option><option>Construção</option><option>Jurídico</option></select>
-  <button class="botao vazio">Oferecer um serviço</button></div>
-  <div class="grade"><div class="item"><span class="rotulo">Jurídico</span><h3>Advocacia cível e trabalhista</h3><p>Carlos M.</p><a class="link" href="#">Contato</a></div><div class="item"><span class="rotulo">Construção</span><h3>Pisos e revestimentos</h3><p>Fábio V.</p><a class="link" href="#">Contato</a></div><div class="item"><span class="rotulo">Alimentação</span><h3>Doces e salgados para eventos</h3><p>Ana, cunhada</p><a class="link" href="#">Contato</a></div><div class="item"><span class="rotulo">Finanças</span><h3>Contabilidade</h3><p>Paulo S.</p><a class="link" href="#">Contato</a></div><div class="item"><span class="rotulo">Saúde</span><h3>Fisioterapia e pilates</h3><p>Márcia, cunhada</p><a class="link" href="#">Contato</a></div><div class="item"><span class="rotulo">Automotivo</span><h3>Mecânica automotiva</h3><p>Jorge L.</p><a class="link" href="#">Contato</a></div></div></main></div></div><div class="estatica" id="caixa"><div class="portal">
+  <main class="pt"><div class="cab"><h2>Guia de serviços</h2><div class="quem">Paulo S.<br>Tesoureiro</div></div><div class="filtros">
+    <input class="campo busca" placeholder="O que você procura?" value="" oninput="svEstado.busca=this.value;svLista()">
+    <select class="campo" aria-label="Área" onchange="svEstado.area=this.value;svLista()"><option value="">Todas as áreas</option><option>Saúde</option><option>Jurídico</option><option>Construção</option><option>Alimentação</option><option>Finanças</option><option>Automotivo</option><option>Educação</option><option>Tecnologia</option><option>Comércio</option><option>Beleza e bem-estar</option><option>Serviços gerais</option><option>Outros</option></select>
+    <button class="botao vazio" onclick="svAbrir()">Oferecer um serviço</button></div>
+  <div class="grade" id="sv-lista"><div class="item"><span class="rotulo">Jurídico</span><h3>Advocacia cível e trabalhista</h3>
+    <p>Carlos M.</p>
+    
+    
+    <div class="sv-acoes">
+      
+      
+      <a class="link" href="javascript:void 0">Contato</a>
+      </div></div><div class="item"><span class="rotulo">Construção</span><h3>Pisos e revestimentos</h3>
+    <p>Fábio V.</p>
+    
+    
+    <div class="sv-acoes">
+      
+      
+      <a class="link" href="javascript:void 0">Contato</a>
+      </div></div><div class="item"><span class="rotulo">Alimentação</span><h3>Doces e salgados para eventos</h3>
+    <p>Ana, cunhada</p>
+    
+    
+    <div class="sv-acoes">
+      
+      
+      <a class="link" href="javascript:void 0">Contato</a>
+      </div></div><div class="item"><span class="rotulo">Finanças</span><h3>Contabilidade</h3>
+    <p>Paulo S.</p>
+    
+    
+    <div class="sv-acoes">
+      
+      
+      <a class="link" href="javascript:void 0">Contato</a>
+      <a class="link" href="javascript:void 0" onclick="svAbrir(3)">editar</a></div></div><div class="item"><span class="rotulo">Saúde</span><h3>Fisioterapia e pilates</h3>
+    <p>Márcia, cunhada</p>
+    
+    
+    <div class="sv-acoes">
+      
+      
+      <a class="link" href="javascript:void 0">Contato</a>
+      </div></div><div class="item"><span class="rotulo">Automotivo</span><h3>Mecânica automotiva</h3>
+    <p>Jorge L.</p>
+    
+    
+    <div class="sv-acoes">
+      
+      
+      <a class="link" href="javascript:void 0">Contato</a>
+      </div></div></div></main></div></div><div class="estatica" id="caixa"><div class="portal">
   <input type="checkbox" id="menu-pt-caixa" class="menu-toggle" aria-label="Abrir menu">
   <header class="barra-pt"><label for="menu-pt-caixa" class="botao-menu"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg><span>Menu</span></label>
     <span class="barra-tit">Caixa</span><span class="avatar" title="Paulo S. · Tesoureiro">PS</span></header>
@@ -714,7 +798,7 @@ body:has(.menu-toggle:checked) .aviso-teste{display:none}
     <div class="gaveta-pe"><a class="sec" href="#inicio"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6 4 12l6 6M4 12h16"></path></svg><span>Voltar ao site</span></a>
       <a class="sec sair" href="#inicio" onclick="sair();return false"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h5v16h-5M10 8l-4 4 4 4M6 12h10"></path></svg><span>Sair</span></a></div>
   </aside>
-  <main class="pt"><div class="cab"><h2>Prestação de contas</h2><div class="quem">Paulo S.<br>Tesoureiro</div></div><div class="filtros"><select class="campo"><option>Novembro 2026</option><option>Outubro 2026</option></select><button class="botao vazio">Baixar PDF</button></div>
+  <main class="pt"><div class="cab"><h2>Prestação de contas</h2><div class="quem">Paulo S.<br>Tesoureiro</div></div><div class="filtros"><select class="campo" id="contas-mes" aria-label="Mês"><option>Novembro de 2026</option><option>Outubro de 2026</option></select><button class="botao vazio" onclick="relatorioContas()">Baixar PDF</button></div>
   <div class="numeros"><div><span class="rotulo">Saldo anterior</span><div class="v"><span class="moeda">R$</span>10.780,25</div></div><div><span class="rotulo">Entradas</span><div class="v"><span class="moeda">R$</span>3.118,50</div></div><div><span class="rotulo">Saídas</span><div class="v"><span class="moeda">R$</span>3.101,40</div></div><div><span class="rotulo">Saldo final</span><div class="v"><span class="moeda">R$</span>10.797,35</div></div></div>
   <div class="bloco barras"><span class="rotulo">Onde o recurso foi aplicado</span>
     <div class="item"><span>Capitação GORGS — 2º semestre</span><div class="trilho"><i style="width:100%"></i></div><span style="text-align:right;font-variant-numeric:tabular-nums">R$&nbsp;1.080,00</span></div><div class="item"><span>Manutenção do telhado</span><div class="trilho"><i style="width:68.51851851851852%"></i></div><span style="text-align:right;font-variant-numeric:tabular-nums">R$&nbsp;740,00</span></div><div class="item"><span>Doação ao Lar de Idosos</span><div class="trilho"><i style="width:55.55555555555556%"></i></div><span style="text-align:right;font-variant-numeric:tabular-nums">R$&nbsp;600,00</span></div><div class="item"><span>Ágape</span><div class="trilho"><i style="width:36.574074074074076%"></i></div><span style="text-align:right;font-variant-numeric:tabular-nums">R$&nbsp;395,00</span></div><div class="item"><span>Energia elétrica</span><div class="trilho"><i style="width:26.51851851851852%"></i></div><span style="text-align:right;font-variant-numeric:tabular-nums">R$&nbsp;286,40</span></div></div>
@@ -1001,13 +1085,6 @@ function ESQUADRO(cls=''){
 }
 
 // ---------- dados de exemplo (no site real vêm do Supabase) ----------
-const eventos = [
-  {d:'07',m:'Dez',t:'Sessão ordinária',s:'Segunda, 20h · Templo'},
-  {d:'13',m:'Dez',t:'Natal Solidário',s:'Domingo, 9h · Entrega de cestas',pub:true},
-  {d:'14',m:'Dez',t:'Sessão de instrução',s:'Segunda, 20h · Templo'},
-  {d:'21',m:'Dez',t:'Sessão magna e eleição',s:'Segunda, 20h · Templo'},
-  {d:'26',m:'Dez',t:'Confraternização com as famílias',s:'Sábado, 20h30 · Salão de festas'},
-];
 const lanc = [
   ['25/11','Mensalidades de novembro','Mensalidades','e',2700],
   ['22/11','Tronco de Beneficência','Beneficência','e',418.5],
@@ -1108,6 +1185,26 @@ function repoBaixar(i){
   a.href = URL.createObjectURL(arquivoDe(d)); a.download = nomeDe(d); a.click();
   setTimeout(()=>URL.revokeObjectURL(a.href), 4000);
 }
+async function carregarScript(src){
+  return new Promise((ok, erro) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = erro; document.head.appendChild(s); });
+}
+async function mostrarPdf(corpo, blob){
+  if (!window.pdfjsLib) {
+    await carregarScript('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js');
+    pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  }
+  const pdf = await pdfjsLib.getDocument({data: await blob.arrayBuffer()}).promise;
+  corpo.innerHTML = `<div class="paginas"></div><p class="pdf-info mudo">${pdf.numPages} ${pdf.numPages === 1 ? 'página' : 'páginas'}</p>`;
+  const caixa = corpo.querySelector('.paginas'), largura = Math.min(caixa.clientWidth || 360, 860), dpr = Math.min(window.devicePixelRatio || 1, 2);
+  for (let n = 1; n <= pdf.numPages; n++) {
+    const pag = await pdf.getPage(n), base = pag.getViewport({scale: 1});
+    const vp = pag.getViewport({scale: (largura / base.width) * dpr});
+    const c = document.createElement('canvas'); c.width = vp.width; c.height = vp.height; c.className = 'pagina-pdf';
+    c.style.aspectRatio = `${vp.width} / ${vp.height}`;
+    caixa.appendChild(c);
+    await pag.render({canvasContext: c.getContext('2d'), viewport: vp}).promise;
+  }
+}
 async function repoVer(i){
   const d = docs[i];
   const v = document.createElement('div'); v.className = 'visor';
@@ -1122,7 +1219,9 @@ async function repoVer(i){
   v.querySelector('#v-baixar').onclick = () => repoBaixar(i);
   const corpo = v.querySelector('#v-corpo'), blob = arquivoDe(d), ext = d.arquivo ? d.tipo : 'pdf';
   if (ext === 'pdf') {
-    corpo.innerHTML = `<iframe src="${URL.createObjectURL(blob)}" title="${esc(d.titulo)}"></iframe>`;
+    // PDF desenhado página por página (funciona igual no computador e no celular, inclusive iPhone)
+    try { await mostrarPdf(corpo, blob); }
+    catch(e) { corpo.innerHTML = `<iframe src="${URL.createObjectURL(blob)}" title="${esc(d.titulo)}"></iframe>`; }
   } else if (ext === 'docx') {
     try {
       if (!window.mammoth) await new Promise((ok,erro)=>{ const s=document.createElement('script');
@@ -1134,14 +1233,6 @@ async function repoVer(i){
     corpo.innerHTML = `<p class="mudo" style="padding:40px">Arquivos .doc antigos não abrem no navegador. Use “Baixar”, ou salve como .docx ou PDF antes de enviar.</p>`;
   }
 }
-const servicos = [
-  ['Advocacia cível e trabalhista','Jurídico','Carlos M.'],
-  ['Pisos e revestimentos','Construção','Fábio V.'],
-  ['Doces e salgados para eventos','Alimentação','Ana, cunhada'],
-  ['Contabilidade','Finanças','Paulo S.'],
-  ['Fisioterapia e pilates','Saúde','Márcia, cunhada'],
-  ['Mecânica automotiva','Automotivo','Jorge L.'],
-];
 // ---------- Supabase: login dos irmãos e dados reais ----------
 // A chave pública (publishable/anon) pode ficar no site: quem protege os dados são as regras (RLS) do banco.
 const SUPABASE_URL = 'https://ccsdggghsamaebtetitu.supabase.co';
@@ -1384,6 +1475,306 @@ function aviso(txt){
 }
 const real = v => v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 
+
+// ---------- Painel de formulário reutilizável (eventos, serviços) ----------
+const caixaMarcar = (id, rot, marcado) =>
+  `<label class="marcar"><input type="checkbox" id="${id}"${marcado?' checked':''}><span>${rot}</span></label>`;
+const areaTexto = (id, rot, val='') =>
+  `<label class="campo-rot"><span class="rotulo">${rot}</span><textarea class="campo" id="${id}" rows="3">${esc(val||'')}</textarea></label>`;
+function abrirPainel({rotulo, titulo, campos, salvar, excluir}){
+  cadFechar();
+  const p = document.createElement('div'); p.className = 'gaveta-form'; p.id = 'cad-form';
+  p.innerHTML = `<div class="gf-fundo" onclick="cadFechar()"></div>
+    <form class="gf-painel" onsubmit="event.preventDefault();${salvar}">
+      <div class="gf-topo"><div><span class="rotulo">${rotulo}</span><h3>${titulo}</h3></div>
+        <button type="button" class="gaveta-fechar" onclick="cadFechar()" aria-label="Fechar">${ICONE('fechar')}</button></div>
+      <div class="gf-corpo">${campos}</div>
+      <div class="gf-pe">${excluir?`<button type="button" class="link excluir" onclick="${excluir}">Excluir</button>`:''}
+        <button type="button" class="botao vazio" onclick="cadFechar()">Cancelar</button><button type="submit" class="botao">Salvar</button></div>
+    </form>`;
+  document.body.appendChild(p); document.body.style.overflow = 'hidden';
+  requestAnimationFrame(() => { p.classList.add('aberto'); setTimeout(() => p.querySelector('input,select')?.focus(), 250); });
+}
+const valor = id => (document.getElementById(id)?.value || '').trim();
+const marcado = id => !!document.getElementById(id)?.checked;
+const podeGerir = (...papeis) => !logado() || ['admin', ...papeis].includes(conta.perfil?.papel);
+async function gravar(tabela, linha, id){
+  const b = document.querySelector('#cad-form button[type=submit]'); if (b) { b.disabled = true; b.textContent = 'Salvando…'; }
+  const r = id ? await sb.from(tabela).update(linha).eq('id', id).select() : await sb.from(tabela).insert(linha).select();
+  if (b) { b.disabled = false; b.textContent = 'Salvar'; }
+  if (r.error) { aviso('Não foi possível salvar: ' + traduzErro(r.error)); return false; }
+  if (!r.data || !r.data.length) { aviso('Você não tem permissão para isso.'); return false; }
+  return true;
+}
+async function apagar(tabela, id){
+  const r = await sb.from(tabela).delete().eq('id', id).select();
+  if (r.error) { aviso('Não foi possível excluir: ' + traduzErro(r.error)); return false; }
+  if (!r.data || !r.data.length) { aviso('Você não tem permissão para isso.'); return false; }
+  return true;
+}
+const guardarLocal = (chave, dados) => { try { localStorage.setItem(chave, JSON.stringify(dados)); } catch(e) {} };
+const lerLocal = chave => { try { return JSON.parse(localStorage.getItem(chave)); } catch(e) { return null; } };
+
+// ---------- Agenda (tabela eventos) ----------
+const TIPOS_EV = {sessao_ordinaria:'Sessão ordinária', sessao_magna:'Sessão magna', iniciacao:'Iniciação', elevacao:'Elevação',
+  exaltacao:'Exaltação', agape:'Ágape', evento_familia:'Evento com as famílias', acao_social:'Ação social', reuniao:'Reunião', outro:'Outro'};
+const GRUPOS_EV = {sessoes:['sessao_ordinaria','sessao_magna','iniciacao','elevacao','exaltacao'], familias:['evento_familia','agape'],
+  social:['acao_social'], outros:['reuniao','outro']};
+const FUSO = 'America/Sao_Paulo';
+const EV_PADRAO = [
+  {titulo:'Sessão ordinária', tipo:'sessao_ordinaria', inicio:'2026-12-07T20:00:00-03:00', local:'Templo'},
+  {titulo:'Natal Solidário', tipo:'acao_social', inicio:'2026-12-13T09:00:00-03:00', local:'Entrega de cestas', publico:true, aberto_familia:true,
+    descricao:'Arrecadação e entrega de cestas a famílias de Sobradinho.'},
+  {titulo:'Sessão de instrução', tipo:'sessao_ordinaria', inicio:'2026-12-14T20:00:00-03:00', local:'Templo'},
+  {titulo:'Sessão magna e eleição', tipo:'sessao_magna', inicio:'2026-12-21T20:00:00-03:00', local:'Templo'},
+  {titulo:'Confraternização com as famílias', tipo:'evento_familia', inicio:'2026-12-26T20:30:00-03:00', local:'Salão de festas', aberto_familia:true},
+].map((e,i) => ({id:'demo-ev-'+i, descricao:'', grau_minimo:null, publico:false, aberto_familia:false, fim:null, ...e}));
+let evs = lerLocal('acacia-eventos') || EV_PADRAO.slice();
+const agEstado = {grupo:'', periodo:'proximos'};
+const partesData = iso => {
+  const d = new Date(iso), f = o => new Intl.DateTimeFormat('pt-BR', {timeZone:FUSO, ...o}).format(d);
+  return {dia:f({day:'2-digit'}), mes:f({month:'short'}).replace('.','').replace(/^./, c=>c.toUpperCase()),
+    semana:f({weekday:'long'}).replace(/-feira/,'').replace(/^./, c=>c.toUpperCase()),
+    hora:f({hour:'2-digit', minute:'2-digit'}).replace(':00','h').replace(':','h'),
+    data:f({year:'numeric', month:'2-digit', day:'2-digit'}).split('/').reverse().join('-'),
+    hhmm:f({hour:'2-digit', minute:'2-digit', hourCycle:'h23'}), extenso:f({day:'numeric', month:'long'})};
+};
+const evLinha = (e, acao=true) => {
+  const p = partesData(e.inicio), i = evs.indexOf(e);
+  const marcas = [e.publico ? 'público' : '', e.aberto_familia ? 'famílias' : '', e.grau_minimo ? 'grau ' + e.grau_minimo : ''].filter(Boolean);
+  return `<div class="ev"><div class="d">${p.dia}<small>${p.mes}</small></div>
+    <div><div class="t">${esc(e.titulo)}</div><div class="s">${p.semana}, ${p.hora}${e.local ? ' · ' + esc(e.local) : ''}${marcas.length ? ' · <span class="marcas">' + marcas.join(' · ') + '</span>' : ''}</div></div>
+    ${acao && i >= 0 && podeGerir('secretario','veneravel') ? `<a href="javascript:void 0" onclick="evAbrir(${i})">editar</a>` : acao ? '<a href="#agenda">ver</a>' : '<span></span>'}</div>`;
+};
+async function evCarregar(){
+  if (logado()) {
+    const r = await sb.from('eventos').select('*').order('inicio');
+    if (r.error) { aviso('Não foi possível carregar a agenda: ' + traduzErro(r.error)); return; }
+    evs = r.data;
+  }
+  evLista(); painelEventos();
+}
+function evFiltrados(){
+  const agora = Date.now() - 6*3600e3;
+  return evs.filter(e => (!agEstado.grupo || GRUPOS_EV[agEstado.grupo].includes(e.tipo)) &&
+    (agEstado.periodo === 'todos' || (agEstado.periodo === 'proximos' ? new Date(e.inicio) >= agora : new Date(e.inicio) < agora)))
+    .sort((a,b) => agEstado.periodo === 'passados' ? new Date(b.inicio) - new Date(a.inicio) : new Date(a.inicio) - new Date(b.inicio));
+}
+function evLista(){
+  const el = document.getElementById('ev-lista'); if (!el) return;
+  const l = evFiltrados();
+  el.innerHTML = l.map(e => evLinha(e)).join('') || '<p class="mudo" style="padding:32px 0">Nenhum evento neste filtro.</p>';
+  const b = document.getElementById('ev-novo'); if (b) b.style.display = podeGerir('secretario','veneravel') ? '' : 'none';
+}
+function painelEventos(){
+  const el = document.getElementById('painel-eventos'); if (!el) return;
+  const agora = Date.now() - 6*3600e3, prox = evs.filter(e => new Date(e.inicio) >= agora).sort((a,b) => new Date(a.inicio) - new Date(b.inicio));
+  el.innerHTML = prox.slice(0,4).map(e => evLinha(e, false)).join('') || '<p class="mudo" style="padding:24px 0">Nenhum compromisso marcado.</p>';
+  const av = document.getElementById('painel-aviso'), magna = prox.find(e => e.tipo === 'sessao_magna') || prox[0];
+  if (av) { if (magna) { const p = partesData(magna.inicio); av.textContent = `${magna.titulo}: ${p.semana.toLowerCase()}, ${p.extenso}, às ${p.hora}. Confirme sua presença na agenda.`; av.style.display = ''; } else av.style.display = 'none'; }
+}
+function evAbrir(i){
+  const novo = i === undefined, e = novo ? {tipo:'sessao_ordinaria', local:'Templo', inicio:null} : evs[i];
+  const p = e.inicio ? partesData(e.inicio) : {data:'', hhmm:'20:00'};
+  const pf = e.fim ? partesData(e.fim).hhmm : '';
+  abrirPainel({rotulo: novo ? 'Novo evento' : 'Editar evento', titulo: novo ? 'Agenda' : esc(e.titulo),
+    salvar: `evSalvar(${novo ? '' : i})`, excluir: novo ? '' : `evExcluir(${i})`,
+    campos: campo('e-titulo','Título',e.titulo,'text','required autocomplete="off" placeholder="Ex.: Sessão ordinária"') +
+      escolha('e-tipo','Tipo',Object.entries(TIPOS_EV),e.tipo) +
+      `<div class="form-2">${campo('e-data','Data',p.data,'date','required')}${campo('e-local','Local',e.local)}</div>` +
+      `<div class="form-2">${campo('e-hora','Início',p.hhmm,'time')}${campo('e-fim','Término (opcional)',pf,'time')}</div>` +
+      escolha('e-grau','Quem pode ver',[['','Todos os membros'],['aprendiz','A partir de Aprendiz'],['companheiro','A partir de Companheiro'],['mestre','Somente Mestres']],e.grau_minimo||'') +
+      caixaMarcar('e-familia','Aberto às famílias (cunhadas veem no portal)',e.aberto_familia) +
+      caixaMarcar('e-publico','Mostrar no site público',e.publico) +
+      areaTexto('e-desc','Descrição',e.descricao)});
+}
+async function evSalvar(i){
+  const titulo = valor('e-titulo'), data = valor('e-data');
+  if (!titulo) { document.getElementById('e-titulo').focus(); return; }
+  if (!data) { document.getElementById('e-data').focus(); aviso('Escolha a data do evento.'); return; }
+  const hora = valor('e-hora') || '20:00', fim = valor('e-fim');
+  const linha = {titulo, tipo:valor('e-tipo'), inicio:`${data}T${hora}:00-03:00`, fim: fim ? `${data}T${fim}:00-03:00` : null,
+    local: valor('e-local') || null, grau_minimo: valor('e-grau') || null, aberto_familia: marcado('e-familia'),
+    publico: marcado('e-publico'), descricao: valor('e-desc') || null};
+  if (logado()) {
+    if (i === undefined) linha.criado_por = conta.perfil?.id || null;
+    if (!await gravar('eventos', linha, i === undefined ? null : evs[i].id)) return;
+    cadFechar(); await evCarregar();
+  } else {
+    if (i === undefined) evs.push({id:'demo-ev-'+Date.now(), ...linha}); else evs[i] = {...evs[i], ...linha};
+    guardarLocal('acacia-eventos', evs); cadFechar(); evLista(); painelEventos();
+  }
+  aviso(i === undefined ? 'Evento criado' : 'Evento atualizado');
+}
+async function evExcluir(i){
+  if (!confirm(`Excluir o evento "${evs[i].titulo}"?`)) return;
+  if (logado()) { if (!await apagar('eventos', evs[i].id)) return; cadFechar(); await evCarregar(); }
+  else { evs.splice(i,1); guardarLocal('acacia-eventos', evs); cadFechar(); evLista(); painelEventos(); }
+  aviso('Evento excluído');
+}
+// Site público: mostra o próximo evento marcado como público
+async function destaquePublico(){
+  const el = document.getElementById('destaque-evento'); if (!el) return;
+  let lista = evs;
+  if (sb) { const r = await sb.from('eventos').select('titulo,inicio,local,descricao,publico').eq('publico', true).gte('inicio', new Date(Date.now()-6*3600e3).toISOString()).order('inicio').limit(1);
+    if (!r.error) lista = r.data; }
+  const e = lista.filter(x => x.publico && new Date(x.inicio) >= Date.now()-6*3600e3).sort((a,b) => new Date(a.inicio)-new Date(b.inicio))[0];
+  if (!e) return;
+  const p = partesData(e.inicio);
+  el.innerHTML = `<span class="rotulo">Próximo encontro aberto</span><h3>${esc(e.titulo)}</h3>
+    <p class="mudo">${p.extenso}, às ${p.hora}${e.local ? ' · ' + esc(e.local) : ''}.${e.descricao ? ' ' + esc(e.descricao) : ''}</p>`;
+}
+
+// ---------- Guia de serviços (tabela servicos) ----------
+const AREAS = ['Saúde','Jurídico','Construção','Alimentação','Finanças','Automotivo','Educação','Tecnologia','Comércio','Beleza e bem-estar','Serviços gerais','Outros'];
+const SV_PADRAO = [
+  ['Advocacia cível e trabalhista','Jurídico','Carlos M.'], ['Pisos e revestimentos','Construção','Fábio V.'],
+  ['Doces e salgados para eventos','Alimentação','Ana, cunhada'], ['Contabilidade','Finanças','Paulo S.'],
+  ['Fisioterapia e pilates','Saúde','Márcia, cunhada'], ['Mecânica automotiva','Automotivo','Jorge L.'],
+].map((x,i) => ({id:'demo-sv-'+i, titulo:x[0], categoria:x[1], dono:x[2], descricao:'', empresa:'', whatsapp:'', instagram:'', site:'', desconto_irmaos:'', meu:i===3}));
+let svs = lerLocal('acacia-servicos') || SV_PADRAO.slice();
+const svEstado = {busca:'', area:''};
+const soDigitos = x => String(x||'').replace(/\D/g,'');
+const linkWhats = n => { const d = soDigitos(n); return d ? 'https://wa.me/' + (d.length <= 11 ? '55' + d : d) : ''; };
+async function svCarregar(){
+  if (logado()) {
+    const r = await sb.from('servicos').select('*, perfis(nome)').eq('ativo', true).order('titulo');
+    if (r.error) { aviso('Não foi possível carregar os serviços: ' + traduzErro(r.error)); return; }
+    svs = r.data.map(x => ({...x, dono: x.perfis?.nome || '—', meu: x.perfil_id === conta.perfil?.id}));
+  }
+  svLista();
+}
+function svLista(){
+  const el = document.getElementById('sv-lista'); if (!el) return;
+  const q = semAcento(svEstado.busca);
+  const l = svs.map((x,i)=>[x,i]).filter(([x]) => (!svEstado.area || x.categoria === svEstado.area) &&
+    (!q || semAcento([x.titulo,x.categoria,x.dono,x.empresa,x.descricao].join(' ')).includes(q)));
+  el.innerHTML = l.map(([x,i]) => `<div class="item"><span class="rotulo">${esc(x.categoria)}</span><h3>${esc(x.titulo)}</h3>
+    <p>${esc(x.dono)}${x.empresa ? ' · ' + esc(x.empresa) : ''}</p>
+    ${x.descricao ? `<p class="sv-desc">${esc(x.descricao)}</p>` : ''}
+    ${x.desconto_irmaos ? `<p class="sv-desconto">${esc(x.desconto_irmaos)}</p>` : ''}
+    <div class="sv-acoes">${x.whatsapp ? `<a class="link" href="${linkWhats(x.whatsapp)}" target="_blank" rel="noopener">WhatsApp</a>` : ''}
+      ${x.instagram ? `<a class="link" href="https://instagram.com/${esc(x.instagram.replace(/^@/,''))}" target="_blank" rel="noopener">Instagram</a>` : ''}
+      ${x.site ? `<a class="link" href="${esc(/^https?:/.test(x.site) ? x.site : 'https://' + x.site)}" target="_blank" rel="noopener">Site</a>` : ''}
+      ${!x.whatsapp && !x.instagram && !x.site ? '<a class="link" href="javascript:void 0">Contato</a>' : ''}
+      ${x.meu || podeGerir('secretario') && logado() ? `<a class="link" href="javascript:void 0" onclick="svAbrir(${i})">editar</a>` : ''}</div></div>`).join('')
+    || '<p class="mudo" style="padding:32px 0">Nenhum serviço encontrado.</p>';
+}
+function svAbrir(i){
+  if (logado() && !conta.perfil) { aviso('Seu cadastro ainda não está ligado ao portal. Fale com a Secretaria.'); return; }
+  const novo = i === undefined, x = novo ? {categoria:'Serviços gerais'} : svs[i];
+  abrirPainel({rotulo: novo ? 'Oferecer um serviço' : 'Editar serviço', titulo: novo ? 'Guia de serviços' : esc(x.titulo),
+    salvar: `svSalvar(${novo ? '' : i})`, excluir: novo ? '' : `svExcluir(${i})`,
+    campos: campo('s-titulo','O que você oferece',x.titulo,'text','required autocomplete="off" placeholder="Ex.: Pisos e revestimentos"') +
+      `<div class="form-2">${escolha('s-area','Área',AREAS,x.categoria)}${campo('s-empresa','Empresa (opcional)',x.empresa)}</div>` +
+      areaTexto('s-desc','Descrição',x.descricao) +
+      `<div class="form-2">${campo('s-whats','WhatsApp',x.whatsapp,'tel','placeholder="(51) 99999-9999"')}${campo('s-insta','Instagram',x.instagram,'text','placeholder="@seuperfil"')}</div>` +
+      `<div class="form-2">${campo('s-site','Site',x.site,'text','placeholder="www.exemplo.com.br"')}${campo('s-desconto','Condição para irmãos',x.desconto_irmaos,'text','placeholder="Ex.: 10% de desconto"')}</div>` +
+      '<p class="nota">O serviço aparece para todos os irmãos e cunhadas com acesso ao portal.</p>'});
+}
+async function svSalvar(i){
+  const titulo = valor('s-titulo'); if (!titulo) { document.getElementById('s-titulo').focus(); return; }
+  const linha = {titulo, categoria:valor('s-area'), empresa:valor('s-empresa')||null, descricao:valor('s-desc')||null,
+    whatsapp:valor('s-whats')||null, instagram:valor('s-insta')||null, site:valor('s-site')||null, desconto_irmaos:valor('s-desconto')||null};
+  if (logado()) {
+    if (i === undefined) linha.perfil_id = conta.perfil.id;
+    if (!await gravar('servicos', linha, i === undefined ? null : svs[i].id)) return;
+    cadFechar(); await svCarregar();
+  } else {
+    if (i === undefined) svs.unshift({id:'demo-sv-'+Date.now(), dono:usuarioNome(), meu:true, ...linha}); else svs[i] = {...svs[i], ...linha};
+    guardarLocal('acacia-servicos', svs); cadFechar(); svLista();
+  }
+  aviso(i === undefined ? 'Serviço publicado no guia' : 'Serviço atualizado');
+}
+async function svExcluir(i){
+  if (!confirm(`Tirar "${svs[i].titulo}" do guia?`)) return;
+  if (logado()) { if (!await apagar('servicos', svs[i].id)) return; cadFechar(); await svCarregar(); }
+  else { svs.splice(i,1); guardarLocal('acacia-servicos', svs); cadFechar(); svLista(); }
+  aviso('Serviço removido');
+}
+
+
+// ---------- PDF da prestação de contas (abre uma página A4 pronta para salvar como PDF) ----------
+function relatorioContas(){
+  const mes = (document.getElementById('contas-mes')?.value) || 'Novembro de 2026';
+  const anterior = 10780.25, final = anterior + entr - said;
+  const somar = tipo => Object.entries(lanc.filter(l => l[3] === tipo).reduce((a,l) => (a[l[2]] = (a[l[2]]||0) + l[4], a), {}))
+    .sort((a,b) => b[1]-a[1]);
+  const entradas = somar('e'), saidas = somar('s'), maxS = Math.max(...saidas.map(x => x[1]), 1);
+  const brl = v => real(v).replace(/^R\$\s?/, '');
+  const hoje = new Date().toLocaleDateString('pt-BR');
+  const logo = LOGO('').replace('<svg ', '<svg style="width:92px;height:auto;color:#f6ebe6;--ouro:#d2b177;--fundo-simbolo:#7b1a20" ');
+  const html = `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prestação de contas · ${mes} · Acácia da Serra</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  @page{size:A4;margin:0}
+  *{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  body{margin:0;background:#e9e4dc;font:300 10.5pt/1.55 Inter,Helvetica,Arial,sans-serif;color:#241a1a}
+  .folha{width:210mm;min-height:297mm;margin:0 auto;background:#fdfbf8;position:relative;display:flex;flex-direction:column}
+  .topo{background:#7b1a20;color:#f6ebe6;padding:14mm 16mm 11mm;display:flex;align-items:center;gap:9mm}
+  .topo .r{font:400 7.5pt/1.7 Inter,sans-serif;letter-spacing:.22em;text-transform:uppercase;color:#d7b9b5}
+  .topo h1{font:300 30pt/1.05 'Cormorant Garamond',Georgia,serif;margin:2mm 0 1.5mm;letter-spacing:-.01em}
+  .corpo{padding:10mm 16mm 6mm;flex:1}
+  .rot{font:400 7pt/1 Inter,sans-serif;letter-spacing:.22em;text-transform:uppercase;color:#86797a;margin:0 0 3.5mm}
+  .num{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid #e8dcd5;border-bottom:1px solid #e8dcd5;margin-bottom:9mm}
+  .num div{padding:5mm 4mm 5mm 0}.num div+div{padding-left:4mm;border-left:1px solid #e8dcd5}
+  .num b{display:block;font:300 15pt/1.1 Inter,sans-serif;letter-spacing:-.01em;margin-top:2.5mm;font-variant-numeric:tabular-nums}
+  .num small{font-size:.6em;color:#86797a;margin-right:1mm}
+  .duas{display:grid;grid-template-columns:1.35fr 1fr;gap:9mm;margin-bottom:8mm}
+  table{width:100%;border-collapse:collapse;font-size:9.5pt}
+  th{font:400 6.8pt Inter,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:#86797a;text-align:left;padding:0 0 2.5mm;border-bottom:1px solid #e8dcd5}
+  td{padding:2.6mm 2mm 2.6mm 0;border-bottom:1px solid #efe7e1;vertical-align:baseline}
+  .v{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;padding-right:0}
+  .m{color:#86797a}
+  .barra{display:grid;grid-template-columns:1fr 26mm;gap:2mm 4mm;align-items:center;padding:2.2mm 0;border-bottom:1px solid #efe7e1;font-size:9.5pt}
+  .trilho{grid-column:1/-1;height:1.2mm;background:#efe7e1}.trilho i{display:block;height:100%;background:#7b1a20}
+  .total td{border-bottom:0;border-top:1px solid #241a1a;font-weight:400}
+  .assin{display:grid;grid-template-columns:repeat(3,1fr);gap:9mm;margin-top:16mm}
+  .assin div{border-top:1px solid #241a1a;padding-top:2.5mm;font-size:8.5pt;text-align:center}
+  .assin small{display:block;color:#86797a;font-size:7.5pt;letter-spacing:.06em}
+  .aprov{margin-top:8mm;padding-left:4mm;border-left:1px solid #7b1a20;font-size:9pt}
+  .pe{background:#4c0e13;color:#d7b9b5;padding:5mm 16mm;font-size:7.5pt;display:flex;justify-content:space-between;gap:6mm}
+  .barra-tela{position:sticky;top:0;z-index:2;display:flex;gap:10px;justify-content:center;align-items:center;padding:12px;background:#241a1a;color:#f6ebe6;font:400 13px Inter,sans-serif}
+  .barra-tela button{background:#7b1a20;color:#fff;border:0;padding:11px 20px;font:400 12px Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;cursor:pointer}
+  @media print{.barra-tela{display:none}body{background:#fdfbf8}.folha{margin:0}}
+  @media screen and (max-width:820px){.folha{width:100%;min-height:auto}.topo{padding:24px 20px;gap:16px}.corpo{padding:24px 20px}
+    .num{grid-template-columns:1fr 1fr}.num div:nth-child(3){border-left:0;padding-left:0}.num div:nth-child(n+3){border-top:1px solid #e8dcd5}.duas{grid-template-columns:1fr}.assin{grid-template-columns:1fr}.pe{flex-direction:column;padding:16px 20px}}
+</style></head><body>
+<div class="barra-tela">Para guardar, toque em <button onclick="window.print()">Salvar como PDF</button></div>
+<div class="folha">
+  <div class="topo">${logo}<div><div class="r">A∴R∴L∴S∴ Acácia da Serra nº 321 · Oriente de Sobradinho, RS</div>
+    <h1>Prestação de contas</h1><div class="r">${mes} · Tesouraria</div></div></div>
+  <div class="corpo">
+    <div class="num">
+      <div><span class="rot">Saldo anterior</span><b><small>R$</small>${brl(anterior)}</b></div>
+      <div><span class="rot">Entradas</span><b><small>R$</small>${brl(entr)}</b></div>
+      <div><span class="rot">Saídas</span><b><small>R$</small>${brl(said)}</b></div>
+      <div><span class="rot">Saldo final</span><b><small>R$</small>${brl(final)}</b></div>
+    </div>
+    <div class="duas">
+      <div><p class="rot">Onde o recurso foi aplicado</p>
+        ${saidas.map(([c,v]) => `<div class="barra"><span>${esc(c)}</span><span class="v">${real(v)}</span><div class="trilho"><i style="width:${(v/maxS*100).toFixed(1)}%"></i></div></div>`).join('')}</div>
+      <div><p class="rot">Entradas por origem</p>
+        <table>${entradas.map(([c,v]) => `<tr><td>${esc(c)}</td><td class="v">${real(v)}</td></tr>`).join('')}
+          <tr class="total"><td>Total de entradas</td><td class="v">${real(entr)}</td></tr></table></div>
+    </div>
+    <p class="rot">Lançamentos do período</p>
+    <table><tr><th>Data</th><th>Descrição</th><th>Categoria</th><th class="v">Valor</th></tr>
+      ${lanc.map(l => `<tr><td class="m">${l[0]}</td><td>${esc(l[1])}</td><td class="m">${esc(l[2])}</td><td class="v">${l[3]==='s'?'− ':''}${real(l[4])}</td></tr>`).join('')}
+      <tr class="total"><td></td><td>Resultado do período</td><td></td><td class="v">${real(entr - said)}</td></tr></table>
+    <p class="aprov">Balancete fechado pela Tesouraria e aprovado pelo Venerável Mestre em 28/11/2026.<br><span class="m">Os comprovantes de cada lançamento ficam disponíveis no Portal do Obreiro.</span></p>
+    <div class="assin"><div>Tesoureiro<small>Tesouraria</small></div><div>Venerável Mestre<small>Aprovação</small></div><div>Comissão de Finanças<small>Conferência</small></div></div>
+  </div>
+  <div class="pe"><span>Rua Felisbino Monteiro, 49 · Sobradinho, RS · Jurisdicionada ao GORGS</span><span>Documento gerado em ${hoje} · Portal do Obreiro</span></div>
+</div>
+<script>window.addEventListener('load', () => setTimeout(() => { try { window.print(); } catch(e) {} }, 600));<\/script>
+</body></html>`;
+  const w = window.open('', '_blank');
+  if (!w) { aviso('Permita abrir janelas (pop-ups) para gerar o PDF.'); return; }
+  w.document.open(); w.document.write(html); w.document.close();
+}
+
 // ---------- site público: página única, rolável ----------
 const pubNav = [['loja','A Loja'],['templo','O Templo'],['social','Ações sociais'],['contato','Contato']];
 const SECOES = ['inicio','loja','templo','maconaria','social','contato'];
@@ -1453,7 +1844,7 @@ const sitePublico = () => `
           <li><span class="rotulo">Dezembro</span><span class="t">Natal Solidário</span><span class="mudo">Cestas básicas</span></li>
           <li><span class="rotulo">Mensal</span><span class="t">Lar de Idosos</span><span class="mudo">Doações</span></li>
           <li><span class="rotulo">Inverno</span><span class="t">Campanha do Agasalho</span><span class="mudo">Roupas e cobertores</span></li></ul>
-        <div class="destaque"><span class="rotulo">Próximo encontro aberto</span>
+        <div class="destaque" id="destaque-evento"><span class="rotulo">Próximo encontro aberto</span>
           <h3>Natal Solidário</h3>
           <p class="mudo">13 de dezembro, às 9h. Arrecadação e entrega de cestas a famílias de Sobradinho.</p></div>
       </div>
@@ -1481,6 +1872,7 @@ function menuPub(abrir){
 }
 // Topo muda de cor ao sair do vermelho e marca a seção visível no menu
 function observarPublico(){
+  destaquePublico();
   const h = document.getElementById('topo'); if(!h) return;
   const ab = document.getElementById('inicio');
   const aoRolar = () => h.classList.toggle('rolado', ab.getBoundingClientRect().bottom < 72);
@@ -1519,27 +1911,29 @@ const layoutPt = (r, corpo) => { const m = 'menu-pt-' + r; return `<div class="p
   </aside>
   <main class="pt"><div class="cab"><h2>${titulos[r]}</h2><div class="quem">${esc(usuarioNome())}<br>${esc(usuarioPapel())}</div></div>${corpo}</main></div>`; };
 
-const evLinha = (e, acao=true) => `<div class="ev"><div class="d">${e.d}<small>${e.m}</small></div>
-  <div><div class="t">${e.t}</div><div class="s">${e.s}</div></div>${acao?'<a href="#">Confirmar</a>':'<span></span>'}</div>`;
 const entr = lanc.filter(l=>l[3]==='e').reduce((s,l)=>s+l[4],0);
 const said = lanc.filter(l=>l[3]==='s').reduce((s,l)=>s+l[4],0);
 // valor em reais: "R$" menor e discreto, número em destaque
 const num = (l,v) => `<div><span class="rotulo">${l}</span><div class="v">${String(v).replace(/^(-?)R\$\s?/, '$1<span class="moeda">R$</span>')}</div></div>`;
 
 const T = {
-painel: () => `<p class="aviso">Sessão magna e eleição na segunda, 21 de dezembro. Confirme sua presença na agenda.</p>
+painel: () => { setTimeout(evCarregar); return `<p class="aviso" id="painel-aviso">Carregando a agenda…</p>
   <div class="numeros">${num('Saldo em caixa',real(12480.35))}${num('Beneficência',real(2318.5))}${num('Irmãos ativos','24')}${num('Mensalidades em dia','18<span class="unid">/ 24</span>')}</div>
   <div class="duas-pt">
-    <div class="bloco"><span class="rotulo">Próximos compromissos</span>${eventos.slice(0,4).map(e=>evLinha(e)).join('')}</div>
+    <div class="bloco"><span class="rotulo">Próximos compromissos</span><div id="painel-eventos">${evs.slice(0,4).map(e=>evLinha(e,false)).join('')}</div></div>
     <div class="bloco"><span class="rotulo">Aniversários em dezembro</span>
       <ul class="lista">${[['05','Carlos M.'],['11','Ana, cunhada'],['19','Lucas, sobrinho']].map(a=>`<li style="grid-template-columns:40px 1fr;padding:14px 0"><span class="mudo">${a[0]}</span><span>${a[1]}</span></li>`).join('')}</ul></div>
-  </div>`,
-agenda: () => `<div class="filtros"><select class="campo"><option>Todos os tipos</option><option>Sessões</option><option>Famílias</option><option>Ações sociais</option></select>
-  <select class="campo"><option>Dezembro 2026</option><option>Janeiro 2027</option></select>
-  <button class="botao vazio">Novo evento</button></div>
-  <div class="bloco">${eventos.map(e=>evLinha(e)).join('')}</div>
+  </div>`; },
+agenda: () => { setTimeout(evCarregar); return `<div class="filtros">
+    <select class="campo" aria-label="Tipo de evento" onchange="agEstado.grupo=this.value;evLista()">
+      <option value="">Todos os tipos</option><option value="sessoes">Sessões</option><option value="familias">Famílias e ágapes</option>
+      <option value="social">Ações sociais</option><option value="outros">Reuniões e outros</option></select>
+    <select class="campo" aria-label="Período" onchange="agEstado.periodo=this.value;evLista()">
+      <option value="proximos">Próximos eventos</option><option value="passados">Eventos passados</option><option value="todos">Todos</option></select>
+    <button class="botao vazio" id="ev-novo" onclick="evAbrir()">Novo evento</button></div>
+  <div class="bloco" id="ev-lista">${evs.map(e=>evLinha(e)).join('')}</div>
   <div class="bloco"><span class="rotulo">Cronograma da gestão</span><table>
-  ${[['Janeiro','Posse da nova administração'],['Março','Iniciação · Campanha da Páscoa'],['Junho','Campanha do Agasalho · Sessão branca'],['Agosto','Dia do Maçom · Sessão magna'],['Dezembro','Eleição · Natal Solidário']].map(m=>`<tr><td style="width:140px" class="mudo">${m[0]}</td><td>${m[1]}</td></tr>`).join('')}</table></div>`,
+  ${[['Janeiro','Posse da nova administração'],['Março','Iniciação · Campanha da Páscoa'],['Junho','Campanha do Agasalho · Sessão branca'],['Agosto','Dia do Maçom · Sessão magna'],['Dezembro','Eleição · Natal Solidário']].map(m=>`<tr><td style="width:140px" class="mudo">${m[0]}</td><td>${m[1]}</td></tr>`).join('')}</table></div>`; },
 caixa: () => `<div class="numeros">${num('Entradas',real(entr))}${num('Saídas',real(said))}${num('Resultado',real(entr-said))}${num('Novembro','Aberto')}</div>
   <div class="bloco"><span class="rotulo">Novo lançamento</span><div class="form">
     <input class="campo" type="date"><select class="campo"><option>Entrada</option><option>Saída</option></select>
@@ -1551,7 +1945,7 @@ caixa: () => `<div class="numeros">${num('Entradas',real(entr))}${num('Saídas',
     ${lanc.map(l=>`<tr><td class="mudo">${l[0]}</td><td>${l[1]}</td><td class="mudo">${l[2]}</td><td class="num">${l[3]==='s'?'−':''}${real(l[4])}</td><td class="num"><a class="link" href="#">ver</a></td></tr>`).join('')}
   </table></div><p class="nota"><button class="botao vazio">Fechar o mês</button>&nbsp;&nbsp; Após o fechamento, o balancete segue para aprovação do Venerável Mestre.</p></div>`,
 contas: () => { const s = lanc.filter(l=>l[3]==='s').sort((a,b)=>b[4]-a[4]); const max = s[0][4];
-  return `<div class="filtros"><select class="campo"><option>Novembro 2026</option><option>Outubro 2026</option></select><button class="botao vazio">Baixar PDF</button></div>
+  return `<div class="filtros"><select class="campo" id="contas-mes" aria-label="Mês"><option>Novembro de 2026</option><option>Outubro de 2026</option></select><button class="botao vazio" onclick="relatorioContas()">Baixar PDF</button></div>
   <div class="numeros">${num('Saldo anterior',real(10780.25))}${num('Entradas',real(entr))}${num('Saídas',real(said))}${num('Saldo final',real(10780.25+entr-said))}</div>
   <div class="bloco barras"><span class="rotulo">Onde o recurso foi aplicado</span>
     ${s.map(l=>`<div class="item"><span>${l[1]}</span><div class="trilho"><i style="width:${l[4]/max*100}%"></i></div><span style="text-align:right;font-variant-numeric:tabular-nums">${real(l[4])}</span></div>`).join('')}</div>
@@ -1588,10 +1982,11 @@ estudos: () => { setTimeout(repoLista); return `
       <p class="nota" id="contagem"></p>
     </div>
   </div>`; },
-servicos: () => `<div class="filtros"><input class="campo busca" placeholder="O que você procura?">
-  <select class="campo"><option>Todas as áreas</option><option>Saúde</option><option>Construção</option><option>Jurídico</option></select>
-  <button class="botao vazio">Oferecer um serviço</button></div>
-  <div class="grade">${servicos.map(s=>`<div class="item"><span class="rotulo">${s[1]}</span><h3>${s[0]}</h3><p>${s[2]}</p><a class="link" href="#">Contato</a></div>`).join('')}</div>`,
+servicos: () => { setTimeout(svCarregar); return `<div class="filtros">
+    <input class="campo busca" placeholder="O que você procura?" value="${esc(svEstado.busca)}" oninput="svEstado.busca=this.value;svLista()">
+    <select class="campo" aria-label="Área" onchange="svEstado.area=this.value;svLista()"><option value="">Todas as áreas</option>${AREAS.map(a=>`<option${a===svEstado.area?' selected':''}>${a}</option>`).join('')}</select>
+    <button class="botao vazio" onclick="svAbrir()">Oferecer um serviço</button></div>
+  <div class="grade" id="sv-lista">${svs.map(x=>`<div class="item"><span class="rotulo">${esc(x.categoria)}</span><h3>${esc(x.titulo)}</h3><p>${esc(x.dono)}</p></div>`).join('')}</div>`; },
 cadastros: () => { setTimeout(cadCarregar); return `<div class="filtros">
     <select class="campo" aria-label="Tipo de cadastro" onchange="cadEstado.tipo=this.value;cadLista()">
       <option value="irmaos"${cadEstado.tipo==='irmaos'?' selected':''}>Irmãos</option>
